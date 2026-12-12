@@ -26,7 +26,7 @@ import { StorefrontHeader } from "@/components/storefront-header";
 import { isSnapshot, type Product, type Section, type Snapshot } from "@/lib/admin/model";
 import type { APIProductsBrowseResult } from "@/lib/commerce-types";
 import { formatMoney } from "@/lib/money";
-import { storefrontHome } from "@/lib/storefront-home";
+import { heroSections, storefrontHome } from "@/lib/storefront-home";
 import { PreviewSectionEditor } from "./preview-section-editor";
 import { useAdmin } from "./provider";
 import { AdminImage, SelectField } from "./shared";
@@ -173,15 +173,8 @@ export function PreviewFrame({
 		if (section.type === "hero")
 			return (
 				<Hero
-					slides={content.slides}
-					navigation={content.navigation}
-					selectedSlideId={slideId || (editing ? content.slides[0]?.id : undefined)}
-					onSlideChange={editing ? setSlideId : undefined}
-					renderImage={
-						content.slides.some((slide) => slide.images.some((item) => item.src.startsWith("media:")))
-							? (props) => <AdminImage {...props} />
-							: undefined
-					}
+					sections={heroSections({ content, categories }, visibleProducts)}
+					renderImage={(props) => (props.src.startsWith("media:") ? <AdminImage {...props} /> : undefined)}
 				/>
 			);
 		if (section.id === "pairings")

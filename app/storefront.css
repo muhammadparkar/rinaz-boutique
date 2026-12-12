@@ -125,10 +125,10 @@ body:has(.storefront) [data-quantity-control] > button:focus-visible {
 }
 .storefront .storefront-hero h2 {
 	font-family: var(--font-storefront-heading), serif;
-	font-size: clamp(38px, 4.4vw, 64px);
+	font-size: clamp(36px, 4.6vw, 76px);
 	font-weight: 400;
-	line-height: 1.05;
-	letter-spacing: -0.025em;
+	line-height: 1.02;
+	letter-spacing: -0.03em;
 }
 .storefront main > .max-w-3xl {
 	max-width: 1000px;
@@ -249,7 +249,25 @@ body:has(.storefront) [role="dialog"] :is(h1, h2) {
 .storefront main > .storefront-hero:first-child,
 .storefront main > .preview-section-shell:first-child > .storefront-hero {
 	margin-top: -69px;
-	height: 100svh;
+}
+@media (min-width: 1024px) {
+	.storefront main > .storefront-hero:first-child,
+	.storefront main > .preview-section-shell:first-child > .storefront-hero {
+		height: 100svh;
+	}
+}
+
+/* Hero motion: each house's copy rises in. */
+.hero-stage .hero-rise {
+	animation: var(--animate-rise);
+}
+.hero-stage a:hover > .hero-arrow {
+	transform: translateX(4px);
+}
+@media (prefers-reduced-motion: reduce) {
+	.hero-stage .hero-rise {
+		animation: none;
+	}
 }
 .storefront-hero::after {
 	content: "";
@@ -274,5 +292,36 @@ body:has(.storefront) [role="dialog"] :is(h1, h2) {
 	.storefront #preview-header [data-header-categories],
 	.storefront #preview-header [data-header-categories] nav > a {
 		transition: none !important;
+	}
+}
+
+/* Section covers unveil as they scroll in: the artwork opens from the bottom, the copy follows. */
+@supports (animation-timeline: view()) {
+	.section-cover-art > img {
+		animation: cover-unveil linear both;
+		animation-timeline: view();
+		animation-range: entry 0% cover 40%;
+	}
+	.section-cover-copy {
+		animation: cover-copy linear both;
+		animation-timeline: view();
+		animation-range: entry 10% cover 35%;
+	}
+}
+@keyframes cover-unveil {
+	from {
+		clip-path: inset(18% 0 0 0);
+	}
+}
+@keyframes cover-copy {
+	from {
+		opacity: 0;
+		transform: translateY(24px);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.section-cover-art > img,
+	.section-cover-copy {
+		animation: none;
 	}
 }

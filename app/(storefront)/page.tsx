@@ -7,6 +7,7 @@ import { About } from "@/components/sections/about";
 import { Hero } from "@/components/sections/hero";
 import { Newsletter } from "@/components/sections/newsletter";
 import { ProductGrid } from "@/components/sections/product-grid";
+import { SectionCover } from "@/components/sections/section-cover";
 import {
 	BridalSanctuary,
 	CompleteTheLook,
@@ -15,7 +16,7 @@ import {
 } from "@/components/sections/studio";
 import { getPublishedSnapshot } from "@/lib/admin/workspace";
 import { commerce } from "@/lib/commerce";
-import { storefrontHome } from "@/lib/storefront-home";
+import { heroSections, storefrontHome } from "@/lib/storefront-home";
 
 function FeaturedProductsSkeleton() {
 	return (
@@ -73,7 +74,7 @@ export default async function Home() {
 		};
 		switch (section.type) {
 			case "hero":
-				return <Hero key={section.id} slides={content.slides} navigation={content.navigation} />;
+				return <Hero key={section.id} sections={heroSections(snapshot, catalog.data)} />;
 			case "feature":
 				return (
 					<GoldenHourFeature
@@ -138,6 +139,7 @@ export default async function Home() {
 		);
 		return (
 			<div key={item.id} className={item.spaced ? "pt-8 sm:pt-12" : undefined}>
+				{item.cover && <SectionCover {...item.cover} href={item.href} />}
 				{rail}
 			</div>
 		);
