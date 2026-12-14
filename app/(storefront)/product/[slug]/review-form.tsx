@@ -22,7 +22,7 @@ function StarInput({ value, onChange }: { value: number; onChange: (v: number) =
 					>
 						<Star
 							className={`h-6 w-6 ${
-								starValue <= (hovered || value) ? "fill-yellow-400 text-yellow-400" : "fill-muted text-muted"
+								starValue <= (hovered || value) ? "fill-foreground text-foreground" : "fill-muted text-muted"
 							}`}
 						/>
 					</button>

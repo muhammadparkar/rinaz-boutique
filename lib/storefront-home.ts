@@ -67,7 +67,7 @@ export function storefrontHome(
 				]
 			: []),
 		...rail("haute-abayas", "Abayas"),
-		...sectionItems(sections.filter((section) => section.type === "feature" || section.id === "pairings")),
+		...sectionItems(sections.filter((section) => section.type === "feature")),
 		...rail("pakistani-couture", "Elegant Kurtis"),
 		...rail("fine-jewelry", "Jewelry"),
 		...sectionItems(
@@ -76,7 +76,6 @@ export function storefrontHome(
 					section.type !== "hero" &&
 					section.type !== "categories" &&
 					section.type !== "feature" &&
-					section.id !== "pairings" &&
 					section.id !== "bestsellers",
 			),
 		),

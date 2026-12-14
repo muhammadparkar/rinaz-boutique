@@ -2,7 +2,7 @@ import "@/app/globals.css";
 
 import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
-import { Cinzel, Geist_Mono, Jost, Libre_Baskerville, Montserrat } from "next/font/google";
+import { Cinzel, Geist_Mono, Inter, Montserrat } from "next/font/google";
 import { getImageProps } from "next/image";
 import { ThemeProvider } from "next-themes";
 import { Suspense } from "react";
@@ -23,11 +23,9 @@ const cinzel = Cinzel({
 	preload: false,
 });
 
-// Brand faces are Coco Gothic (body) and ITC New Baskerville (headings). Both are licensed fonts with
-// no files in the repo yet, so these are the closest open stand-ins. With licensed .woff2 files, swap
-// each for next/font/local with the same `variable` and nothing else changes.
-const storefrontBody = Jost({ variable: "--font-storefront-body", subsets: ["latin"] });
-const storefrontHeading = Libre_Baskerville({ variable: "--font-storefront-heading", subsets: ["latin"] });
+// Storefront pairing: Inter (body) + Georgia (headings). Georgia is a system font, so the heading
+// stack lives in storefront.css as --font-storefront-heading and ships no font file.
+const storefrontBody = Inter({ variable: "--font-storefront-body", subsets: ["latin"] });
 
 const geistMono = Geist_Mono({
 	variable: "--font-geist-mono",
@@ -124,7 +122,7 @@ export default async function RootLayout({
 		// suppressHydrationWarning: next-themes sets the theme class on <html> before hydration.
 		<html lang={lang} suppressHydrationWarning>
 			<body
-				className={`${montserrat.variable} ${cinzel.variable} ${geistMono.variable} ${storefrontBody.variable} ${storefrontHeading.variable} antialiased`}
+				className={`${montserrat.variable} ${cinzel.variable} ${geistMono.variable} ${storefrontBody.variable} antialiased`}
 			>
 				{/* Required platform consent handling stays at the top of body. */}
 				<Suspense>

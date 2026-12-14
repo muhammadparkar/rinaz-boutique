@@ -54,48 +54,48 @@
 	--popover-foreground: #000000;
 	--primary: #000000;
 	--primary-foreground: #ffffff;
-	--secondary: #f4ecd8;
+	--secondary: #f5f5f5;
 	--secondary-foreground: #000000;
-	--muted: #f4ecd8;
-	/* The tint is the design; this lightness clears AA on --muted/--secondary (#f4ecd8) and --background (#ffffff). */
-	--muted-foreground: #5c5544;
-	--accent: #f4ecd8;
+	--muted: #f5f5f5;
+	/* Neutral monochrome: clears AA on --muted/--secondary (#f5f5f5) and --background (#ffffff). */
+	--muted-foreground: #525252;
+	--accent: #f5f5f5;
 	--accent-foreground: #000000;
 	--destructive: oklch(0.577 0.245 27.325);
-	--border: #e8deca;
-	--input: #e8deca;
-	--ring: #b8860b;
+	--border: #e5e5e5;
+	--input: #e5e5e5;
+	--ring: #000000;
 	--background: #ffffff;
 	--foreground: #000000;
-	--gold: #b8860b;
-	--gold-bright: #ffd700;
+	--gold: #000000;
+	--gold-bright: #000000;
 	--gold-foreground: #000000;
-	--warm-white: #fff8e7;
+	--warm-white: #fafafa;
 }
 
 .dark {
 	--background: #000000;
-	--foreground: #fff8e7;
-	--card: #12110e;
-	--card-foreground: #fff8e7;
-	--popover: #12110e;
-	--popover-foreground: #fff8e7;
-	--primary: #ffd700;
+	--foreground: #fafafa;
+	--card: #0a0a0a;
+	--card-foreground: #fafafa;
+	--popover: #0a0a0a;
+	--popover-foreground: #fafafa;
+	--primary: #ffffff;
 	--primary-foreground: #000000;
-	--secondary: #1f1b12;
-	--secondary-foreground: #fff8e7;
-	--muted: #18150e;
-	--muted-foreground: #c0b8a4;
-	--accent: #1f1b12;
-	--accent-foreground: #fff8e7;
+	--secondary: #1a1a1a;
+	--secondary-foreground: #fafafa;
+	--muted: #141414;
+	--muted-foreground: #a3a3a3;
+	--accent: #1a1a1a;
+	--accent-foreground: #fafafa;
 	--destructive: oklch(0.704 0.191 22.216);
-	--border: #2a2416;
-	--input: #2a2416;
-	--ring: #ffd700;
-	--gold: #b8860b;
-	--gold-bright: #ffd700;
+	--border: #262626;
+	--input: #262626;
+	--ring: #ffffff;
+	--gold: #ffffff;
+	--gold-bright: #ffffff;
 	--gold-foreground: #000000;
-	--warm-white: #fff8e7;
+	--warm-white: #fafafa;
 }
 
 @layer base {

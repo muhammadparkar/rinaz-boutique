@@ -14,12 +14,7 @@ import { About } from "@/components/sections/about";
 import { Hero } from "@/components/sections/hero";
 import { Newsletter } from "@/components/sections/newsletter";
 import { ProductGridLayout } from "@/components/sections/product-grid-layout";
-import {
-	BridalSanctuary,
-	CompleteTheLook,
-	GoldenHourFeature,
-	TrustPillars,
-} from "@/components/sections/studio";
+import { BridalSanctuary, GoldenHourFeature, TrustPillars } from "@/components/sections/studio";
 import { useStoreConfig } from "@/components/store-config-provider";
 import { FooterContent } from "@/components/storefront-footer";
 import { StorefrontHeader } from "@/components/storefront-header";
@@ -175,29 +170,6 @@ export function PreviewFrame({
 				<Hero
 					sections={heroSections({ content, categories }, visibleProducts)}
 					renderImage={(props) => (props.src.startsWith("media:") ? <AdminImage {...props} /> : undefined)}
-				/>
-			);
-		if (section.id === "pairings")
-			return (
-				<CompleteTheLook
-					{...props}
-					renderPieceImage={(src, alt) => (
-						<AdminImage
-							src={src}
-							alt={alt}
-							className="absolute inset-0 h-full w-full object-cover"
-							sizes="72px"
-						/>
-					)}
-					pieces={section.productIds
-						.map((id) => visibleProducts.find((item) => item.id === id))
-						.filter((item): item is Product => Boolean(item))
-						.map((item) => ({
-							name: item.name,
-							href: `/product/${item.slug}`,
-							price: Number(item.variants[0]?.price || 0),
-							image: item.images[0],
-						}))}
 				/>
 			);
 		if (section.type === "products")
@@ -417,12 +389,7 @@ export function PreviewFrame({
 					</section>
 				)}
 			</main>
-			<FooterContent
-				year={year}
-				legalPages={legalPages}
-				text={content.footer.text}
-				links={content.footer.links}
-			/>
+			<FooterContent year={year} legalPages={legalPages} text={content.footer.text} />
 		</div>
 	);
 }

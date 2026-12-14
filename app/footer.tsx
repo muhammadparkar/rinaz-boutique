@@ -15,20 +15,15 @@ export async function FooterLegalPages() {
 	}
 
 	return (
-		<div>
-			<ul className="space-y-3">
-				{pages.data.map((page) => (
-					<li key={page.id}>
-						<Link
-							href={`/legal${page.href}`}
-							className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-						>
-							{page.label}
-						</Link>
-					</li>
-				))}
-			</ul>
-		</div>
+		<ul className="contents">
+			{pages.data.map((page) => (
+				<li key={page.id}>
+					<Link href={`/legal${page.href}`} className="transition-colors hover:text-white">
+						{page.label}
+					</Link>
+				</li>
+			))}
+		</ul>
 	);
 }
 
@@ -44,12 +39,5 @@ export async function getCopyrightYear() {
 export async function Footer() {
 	const year = await getCopyrightYear();
 	const { content } = await getPublishedSnapshot();
-	return (
-		<FooterContent
-			year={year}
-			text={content.footer.text}
-			links={content.footer.links}
-			legalPages={<FooterLegalPages />}
-		/>
-	);
+	return <FooterContent year={year} text={content.footer.text} legalPages={<FooterLegalPages />} />;
 }

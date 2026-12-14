@@ -78,20 +78,6 @@ export async function getAdminSeed() {
 			productIds: [],
 		},
 		{
-			id: "pairings",
-			type: "products",
-			title: "Curated Adornments & Pairings",
-			text: "Style the signature Blush Silk Open Abaya with hallmarked 18K solid gold and South Sea pearls for an effortless, elevated entrance.",
-			image: photo("1736342182642-e2042084f47c"),
-			ctaLabel: "",
-			ctaHref: "",
-			enabled: true,
-			productIds: products
-				.slice(0, 2)
-				.concat(products.slice(4, 5))
-				.map((p) => p.id),
-		},
-		{
 			id: "about",
 			type: "about",
 			title: "Simple. Memorable. Meaningful.",

@@ -224,7 +224,7 @@ export function PreviewSectionEditor({
 												onChange={(value) => update(`image${index}`, value)}
 											/>
 										))
-									: (section.type === "feature" || section.id === "pairings") && (
+									: section.type === "feature" && (
 											<MediaPicker
 												label="Section image"
 												value={section.image}

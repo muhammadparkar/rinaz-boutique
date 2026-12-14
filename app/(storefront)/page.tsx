@@ -8,12 +8,7 @@ import { Hero } from "@/components/sections/hero";
 import { Newsletter } from "@/components/sections/newsletter";
 import { ProductGrid } from "@/components/sections/product-grid";
 import { SectionCover } from "@/components/sections/section-cover";
-import {
-	BridalSanctuary,
-	CompleteTheLook,
-	GoldenHourFeature,
-	TrustPillars,
-} from "@/components/sections/studio";
+import { BridalSanctuary, GoldenHourFeature, TrustPillars } from "@/components/sections/studio";
 import { getPublishedSnapshot } from "@/lib/admin/workspace";
 import { commerce } from "@/lib/commerce";
 import { heroSections, storefrontHome } from "@/lib/storefront-home";
@@ -94,18 +89,7 @@ export default async function Home() {
 					/>
 				);
 			case "products":
-				return section.id === "pairings" ? (
-					<CompleteTheLook
-						key={section.id}
-						{...props}
-						pieces={selected.map((product) => ({
-							name: product.name,
-							href: `/product/${product.slug}`,
-							price: Number(product.variants[0]?.price ?? 0),
-							image: product.images[0],
-						}))}
-					/>
-				) : (
+				return (
 					<ProductGrid
 						key={section.id}
 						title={section.title}
