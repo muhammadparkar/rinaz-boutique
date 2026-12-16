@@ -14,8 +14,8 @@ test("first sync adds missing products without replacing CMS edits or drafts", (
 	current.published.content.storeName = "CMS name";
 	current.draft.content.storeName = "Unpublished name";
 	const next = syncSourceState(current, snapshot);
-	expect(next.published.products).toHaveLength(36);
-	expect(next.draft.products).toHaveLength(36);
+	expect(next.published.products).toHaveLength(snapshot.products.length);
+	expect(next.draft.products).toHaveLength(snapshot.products.length);
 	expect(next.published.content.storeName).toBe("CMS name");
 	expect(next.draft.content.storeName).toBe("Unpublished name");
 	expect(syncSourceState(next, snapshot)).toEqual(next);
@@ -44,14 +44,14 @@ test("conflicts stop sync; CMS deletions and source removals preserve existing d
 		productIds: section.productIds.filter((id) => id !== snapshot.products[0]?.id),
 	}));
 	const next = syncSourceState(current, snapshot);
-	expect(next.draft.products).toHaveLength(35);
+	expect(next.draft.products).toHaveLength(snapshot.products.length - 1);
 	const removedSource = structuredClone(snapshot);
 	removedSource.products = removedSource.products.slice(1);
 	removedSource.content.sections = removedSource.content.sections.map((section) => ({
 		...section,
 		productIds: section.productIds.filter((id) => id !== snapshot.products[0]?.id),
 	}));
-	expect(syncSourceState(initial(), removedSource).published.products).toHaveLength(36);
+	expect(syncSourceState(initial(), removedSource).published.products).toHaveLength(snapshot.products.length);
 });
 
 test("clients cannot alter code baseline, including owner", () => {

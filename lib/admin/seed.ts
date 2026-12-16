@@ -64,7 +64,9 @@ export async function getAdminSeed() {
 			ctaLabel: "",
 			ctaHref: "",
 			enabled: true,
-			productIds: products.map((p) => p.id),
+			// Frozen to the original catalog: the CMS owns this list. Deriving it from every product
+			// made each product added in code conflict with CMS edits to the list.
+			productIds: Array.from({ length: 36 }, (_, i) => `prod-${i + 1}`),
 		},
 		{
 			id: "golden-hour",
