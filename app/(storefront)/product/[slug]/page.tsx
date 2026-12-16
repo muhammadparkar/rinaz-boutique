@@ -204,16 +204,23 @@ const ProductDetails = async ({ params }: { params: Promise<{ slug: string }> })
 				</Suspense>
 
 				{/* Right: Product Details */}
-				<div className="mt-8 min-w-0 space-y-6 lg:mt-0 lg:py-8 xl:pr-12">
-					<WishlistToggle
-						product={{ id: product.id, slug: product.slug, name: product.name, image: allImages[0] ?? null }}
-						className="flex justify-end"
-					/>
+				<div className="mt-8 min-w-0 space-y-6 lg:sticky lg:top-36 lg:mt-0 lg:self-start xl:pr-12">
 					{/* Title & reviews summary */}
 					<div className="space-y-3">
-						<h1 className="text-balance text-3xl font-semibold tracking-tight text-foreground">
-							{product.name}
-						</h1>
+						<div className="flex items-start justify-between gap-4">
+							<h1 className="text-balance text-[clamp(32px,3vw,44px)]! leading-[1.1]! text-foreground">
+								{product.name}
+							</h1>
+							<WishlistToggle
+								product={{
+									id: product.id,
+									slug: product.slug,
+									name: product.name,
+									image: allImages[0] ?? null,
+								}}
+								className="mt-2 shrink-0"
+							/>
+						</div>
 						{reviewSummary && reviewSummary.reviewCount > 0 && (
 							<a
 								href="#reviews"
@@ -263,9 +270,9 @@ const ProductDetails = async ({ params }: { params: Promise<{ slug: string }> })
 
 			{/* Full description (below the fold, full width) */}
 			{product.content && (
-				<section className="mt-16 border-t border-border pt-10 lg:mt-20">
-					<h2 className="mb-6 text-2xl font-medium tracking-tight">Product details</h2>
-					<div className="prose prose-sm max-w-3xl text-muted-foreground dark:prose-invert">
+				<section className="mt-16 grid gap-8 border-t border-border pt-12 lg:mt-24 lg:grid-cols-12 lg:gap-12">
+					<h2 className="lg:col-span-4">Product details</h2>
+					<div className="product-prose prose max-w-none text-[17px] leading-[1.75] text-foreground/85 lg:col-span-8 dark:prose-invert">
 						<TiptapRenderer content={product.content} />
 					</div>
 				</section>

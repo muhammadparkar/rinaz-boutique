@@ -43,10 +43,23 @@ export function ListingShell({
 		facets.variantTypes.length > 0 ||
 		facets.priceBounds.max > 0;
 	const filterProps = { facets, showCategories, showCollections };
+	// The heading renders in both the fallback and the resolved tree, so it is in the prerendered
+	// shell while the sort control (request-time: it reads the URL) shares the grid's boundary.
+	const heading = (aside: ReactNode) => (
+		<div className="mb-8 flex items-end justify-between gap-8 lg:mb-10">
+			<div className="min-w-0">
+				<h1>{title}</h1>
+				{description && (
+					<p className="mt-3 max-w-2xl text-lg leading-relaxed text-muted-foreground">{description}</p>
+				)}
+			</div>
+			{aside}
+		</div>
+	);
 
 	return (
 		<div className="mx-auto max-w-7xl px-5 py-8 sm:px-6 lg:px-12 lg:py-12">
-			<Breadcrumb className="mb-8">
+			<Breadcrumb className="mb-6">
 				<BreadcrumbList>
 					<BreadcrumbItem>
 						<BreadcrumbLink asChild>
@@ -70,16 +83,22 @@ export function ListingShell({
 				</BreadcrumbList>
 			</Breadcrumb>
 
-			<div className="mb-10 lg:mb-12">
-				<h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
-				{description && (
-					<p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">{description}</p>
+			<Suspense
+				fallback={
+					<>
+						{heading(null)}
+						<ProductGridSkeleton />
+					</>
+				}
+			>
+				{heading(
+					<div className="hidden shrink-0 items-center gap-4 lg:flex">
+						<span className="text-sm text-muted-foreground">Sort by</span>
+						<SortLinks options={LISTING_SORT_OPTIONS} />
+					</div>,
 				)}
-			</div>
-
-			<Suspense fallback={<ProductGridSkeleton />}>
 				<div
-					className={filtersAvailable ? "lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-10 xl:gap-14" : ""}
+					className={filtersAvailable ? "lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-12 xl:gap-16" : ""}
 				>
 					{filtersAvailable && <ProductFilters {...filterProps} />}
 
@@ -87,10 +106,6 @@ export function ListingShell({
 						<div className="mb-6 flex items-center justify-between gap-3 border-y border-border py-3 lg:hidden">
 							{filtersAvailable ? <ProductFiltersMobile {...filterProps} /> : <span />}
 							<SortSelect options={LISTING_SORT_OPTIONS} />
-						</div>
-						<div className="mb-6 hidden min-h-12 flex-wrap items-center justify-end gap-3 border-y border-border py-3 lg:flex">
-							<span className="text-sm text-muted-foreground">Sort by:</span>
-							<SortLinks options={LISTING_SORT_OPTIONS} />
 						</div>
 						{children}
 					</div>

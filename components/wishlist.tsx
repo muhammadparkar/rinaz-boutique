@@ -84,7 +84,7 @@ export function WishlistButton() {
 				)}
 			</SheetTrigger>
 			<SheetContent className="w-full overflow-y-auto px-5 pt-14 font-[Helvetica_Neue,Helvetica,sans-serif] sm:max-w-md">
-				<SheetTitle className="font-[inherit]">Saved items</SheetTitle>
+				<SheetTitle>Saved items</SheetTitle>
 				<SheetDescription>
 					Saved in this browser. Open a product for current price and availability.
 				</SheetDescription>

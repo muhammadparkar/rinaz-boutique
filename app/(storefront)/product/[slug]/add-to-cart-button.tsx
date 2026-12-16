@@ -204,7 +204,7 @@ export function AddToCartButton({
 			{/* Price & sale */}
 			<div className="space-y-2">
 				<div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-					<span className="text-xl font-normal">{priceInfo.display}</span>
+					<span className="text-2xl font-medium tabular-nums">{priceInfo.display}</span>
 					{priceInfo.compareAt && (
 						<span className="text-lg text-muted-foreground line-through">{priceInfo.compareAt}</span>
 					)}
@@ -245,7 +245,7 @@ export function AddToCartButton({
 			</div>
 
 			{summary && (
-				<p className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground">{summary}</p>
+				<p className="whitespace-pre-line text-base leading-relaxed text-foreground/80">{summary}</p>
 			)}
 
 			{variants.length > 1 && <VariantSelector variants={variants} />}

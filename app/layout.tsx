@@ -2,7 +2,7 @@ import "@/app/globals.css";
 
 import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
-import { Cinzel, Geist_Mono, Inter, Montserrat } from "next/font/google";
+import { Cinzel, Cormorant_Garamond, Geist_Mono, Jost, Montserrat } from "next/font/google";
 import { getImageProps } from "next/image";
 import { ThemeProvider } from "next-themes";
 import { Suspense } from "react";
@@ -23,9 +23,13 @@ const cinzel = Cinzel({
 	preload: false,
 });
 
-// Storefront pairing: Inter (body) + Georgia (headings). Georgia is a system font, so the heading
-// stack lives in storefront.css as --font-storefront-heading and ships no font file.
-const storefrontBody = Inter({ variable: "--font-storefront-body", subsets: ["latin"] });
+// Storefront pairing: Jost (body) + Cormorant Garamond (headings).
+const storefrontBody = Jost({ variable: "--font-storefront-body", subsets: ["latin"] });
+const storefrontHeading = Cormorant_Garamond({
+	variable: "--font-storefront-heading",
+	subsets: ["latin"],
+	weight: ["300", "400", "500"],
+});
 
 const geistMono = Geist_Mono({
 	variable: "--font-geist-mono",
@@ -122,7 +126,7 @@ export default async function RootLayout({
 		// suppressHydrationWarning: next-themes sets the theme class on <html> before hydration.
 		<html lang={lang} suppressHydrationWarning>
 			<body
-				className={`${montserrat.variable} ${cinzel.variable} ${geistMono.variable} ${storefrontBody.variable} antialiased`}
+				className={`${montserrat.variable} ${cinzel.variable} ${geistMono.variable} ${storefrontBody.variable} ${storefrontHeading.variable} antialiased`}
 			>
 				{/* Required platform consent handling stays at the top of body. */}
 				<Suspense>

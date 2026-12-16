@@ -32,10 +32,12 @@ export function CartSidebar() {
 		<Sheet open={isOpen} onOpenChange={(open) => !open && closeCart()}>
 			<SheetContent className="flex flex-col w-full sm:max-w-lg">
 				<SheetHeader className="border-b border-border pb-4">
-					<SheetTitle className="flex items-center gap-2">
+					<SheetTitle className="flex items-baseline gap-3">
 						Your Cart
 						{itemCount > 0 && (
-							<span className="text-sm font-normal text-muted-foreground">({itemCount} items)</span>
+							<span className="font-(family-name:--font-storefront-body) text-base font-normal text-muted-foreground">
+								{itemCount} {itemCount === 1 ? "item" : "items"}
+							</span>
 						)}
 					</SheetTitle>
 					<SheetDescription className="sr-only">

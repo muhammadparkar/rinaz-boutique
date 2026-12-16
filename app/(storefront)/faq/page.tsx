@@ -69,7 +69,7 @@ function FAQSection({ category }: { category: FAQCategory }) {
 			<Accordion type="single" collapsible className="rounded-lg border border-border px-4">
 				{category.questions.map((item, index) => (
 					<AccordionItem key={`${category.id}-${index}`} value={`${category.id}-${index}`}>
-						<AccordionTrigger>{item.question}</AccordionTrigger>
+						<AccordionTrigger className="text-lg font-medium sm:text-xl">{item.question}</AccordionTrigger>
 						<AccordionContent>
 							<p className="text-muted-foreground leading-relaxed">{item.answer}</p>
 						</AccordionContent>

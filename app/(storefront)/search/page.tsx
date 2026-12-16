@@ -89,8 +89,7 @@ async function SearchResults({
 	if (result.data.length === 0) {
 		return (
 			<div>
-				<p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">No results</p>
-				<h2 className="mt-3 max-w-2xl text-3xl font-medium leading-[1.1] tracking-tight text-foreground sm:text-5xl">
+				<h2 className="max-w-2xl text-3xl font-medium leading-[1.1] tracking-tight text-foreground sm:text-5xl">
 					Nothing matched &ldquo;{q}&rdquo;
 				</h2>
 				<p className="mt-6 max-w-md text-sm text-muted-foreground">
@@ -121,8 +120,7 @@ async function SearchResults({
 function EmptyQuery({ categories }: { categories: { id: string; slug: string; name: string }[] }) {
 	return (
 		<div className="border-t border-border pt-12 sm:pt-20">
-			<p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Search</p>
-			<h2 className="mt-3 max-w-3xl text-4xl font-medium leading-[1.05] tracking-tight text-foreground sm:text-6xl">
+			<h2 className="max-w-3xl text-4xl font-medium leading-[1.05] tracking-tight text-foreground sm:text-6xl">
 				What are you looking for?
 			</h2>
 			{categories.length ? (
@@ -199,9 +197,8 @@ const SearchContent = async ({
 					<header className="pt-10 pb-8 sm:pt-14 sm:pb-12">
 						<div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
 							<div>
-								<p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Results for</p>
-								<h1 className="mt-3 max-w-[14ch] text-4xl font-medium leading-[1.05] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-									{query}
+								<h1 className="max-w-[14ch] text-4xl font-medium leading-[1.05] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+									&ldquo;{query}&rdquo;
 								</h1>
 								<div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
 									<span className="text-xs uppercase tracking-[0.18em] tabular-nums text-muted-foreground">

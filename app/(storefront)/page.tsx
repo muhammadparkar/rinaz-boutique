@@ -7,7 +7,6 @@ import { About } from "@/components/sections/about";
 import { Hero } from "@/components/sections/hero";
 import { Newsletter } from "@/components/sections/newsletter";
 import { ProductGrid } from "@/components/sections/product-grid";
-import { SectionCover } from "@/components/sections/section-cover";
 import { BridalSanctuary, GoldenHourFeature, TrustPillars } from "@/components/sections/studio";
 import { getPublishedSnapshot } from "@/lib/admin/workspace";
 import { commerce } from "@/lib/commerce";
@@ -123,7 +122,6 @@ export default async function Home() {
 		);
 		return (
 			<div key={item.id} className={item.spaced ? "pt-8 sm:pt-12" : undefined}>
-				{item.cover && <SectionCover {...item.cover} href={item.href} />}
 				{rail}
 			</div>
 		);

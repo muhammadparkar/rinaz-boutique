@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { type ReadonlyURLSearchParams, usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
@@ -25,31 +26,76 @@ function buildSortHref(
 	return params.size ? `${pathname}?${params}` : pathname;
 }
 
-/** Inline sort links for desktop. Reads the current sort from the URL (client-side). */
+/**
+ * Segmented sort control for desktop. The black highlight slides to the chosen option and
+ * squashes as it lands; the choice shows immediately while the URL update navigates.
+ */
 export function SortLinks({ options }: { options: readonly SortOption[] }) {
 	const searchParams = useSearchParams();
 	const pathname = usePathname();
 	const defaultValue = options[0]?.value;
 	const current = searchParams.get("sort") ?? defaultValue;
+	const [selected, setSelected] = useState(current);
+	const links = useRef(new Map<string, HTMLAnchorElement>());
+	const indicator = useRef<HTMLSpanElement>(null);
+	const [box, setBox] = useState<{ left: number; width: number } | null>(null);
+
+	useEffect(() => setSelected(current), [current]);
+
+	useLayoutEffect(() => {
+		const link = selected ? links.current.get(selected) : undefined;
+		if (!link) return;
+		setBox((previous) => {
+			const next = { left: link.offsetLeft, width: link.offsetWidth };
+			if (
+				previous &&
+				previous.left !== next.left &&
+				!matchMedia("(prefers-reduced-motion: reduce)").matches
+			) {
+				indicator.current?.animate(
+					[
+						{ transform: "scale(1, 1)" },
+						{ transform: "scale(1.12, 0.78)", offset: 0.45 },
+						{ transform: "scale(0.96, 1.06)", offset: 0.75 },
+						{ transform: "scale(1, 1)" },
+					],
+					{ duration: 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+				);
+			}
+			return next;
+		});
+	}, [selected]);
 
 	return (
-		<>
+		<nav aria-label="Sort products" className="relative inline-flex rounded-md border border-border p-1">
+			<span
+				ref={indicator}
+				aria-hidden="true"
+				className="absolute top-1 bottom-1 rounded-sm bg-foreground transition-[left,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+				style={box ? { left: box.left, width: box.width } : { opacity: 0 }}
+			/>
 			{options.map((option) => {
-				const isActive = option.value === current;
+				const isActive = option.value === selected;
 				return (
 					<Link
 						key={option.value}
+						ref={(node) => {
+							if (node) links.current.set(option.value, node);
+						}}
 						href={buildSortHref(searchParams, pathname, option.value, defaultValue)}
+						onClick={() => setSelected(option.value)}
+						aria-current={isActive ? "true" : undefined}
+						scroll={false}
 						className={cn(
-							"text-sm transition-colors",
-							isActive ? "font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
+							"relative z-10 rounded-sm px-4 py-1.5 text-sm transition-colors duration-300",
+							isActive ? "font-medium text-background" : "text-foreground/75 hover:text-foreground",
 						)}
 					>
 						{option.label}
 					</Link>
 				);
 			})}
-		</>
+		</nav>
 	);
 }
 

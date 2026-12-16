@@ -1,3 +1,4 @@
+import { Mail, MapPin, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
 import Link from "next/link";
@@ -43,35 +44,65 @@ export default async function ContactPage() {
 		notFound();
 	}
 
+	const channels = [
+		{ icon: Mail, value: content.contact.email, href: `mailto:${content.contact.email}` },
+		{
+			icon: Phone,
+			value: content.contact.phone,
+			href: `tel:${content.contact.phone.replace(/[^+\d]/g, "")}`,
+		},
+		{ icon: MapPin, value: content.contact.address, href: null },
+	].filter((item) => item.value);
+
 	return (
-		<div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+		<div className="mx-auto w-full max-w-[1100px] px-5 py-12 sm:px-8 sm:py-16 lg:py-20">
 			<JsonLdScript data={contactJsonLd} />
 
-			{/* Header */}
-			<div className="mb-10">
-				<Link href="/" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-					Home
-				</Link>
-				<span className="mx-2 text-muted-foreground">/</span>
-				<span className="text-sm">Contact Us</span>
-				<h1 className="mt-4 text-4xl font-medium tracking-tight">{page?.title || "Contact Us"}</h1>
-				<p className="mt-3 text-lg text-muted-foreground">{page?.text}</p>
+			<div className="mx-auto max-w-2xl text-center">
+				<h1>{page?.title || "Contact Us"}</h1>
+				{page?.text && <p className="mt-4 text-lg text-muted-foreground">{page.text}</p>}
 			</div>
-			<address className="mb-8 space-y-2 text-sm not-italic">
-				<p>
-					<a href={`mailto:${content.contact.email}`}>{content.contact.email}</a>
-				</p>
-				<p>{content.contact.phone}</p>
-				<p>{content.contact.address}</p>
-			</address>
 
-			{/* Form */}
-			<ContactForm />
+			<div className="mt-14 grid gap-12 lg:mt-20 lg:grid-cols-2 lg:gap-16">
+				<div className="flex flex-col">
+					<h2 className="text-[28px]! leading-tight!">Get in touch</h2>
+					<p className="mt-3 max-w-sm text-base text-muted-foreground">
+						Reach our concierge through any of the channels below.
+					</p>
+					<address className="mt-8 space-y-4 not-italic">
+						{channels.map(({ icon: Icon, value, href }) => (
+							<div key={value} className="flex items-center gap-4">
+								<span className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border bg-muted">
+									<Icon className="size-4 text-muted-foreground" aria-hidden="true" />
+								</span>
+								{href ? (
+									<a
+										href={href}
+										className="min-w-0 break-words text-base transition-opacity hover:opacity-70"
+									>
+										{value}
+									</a>
+								) : (
+									<p className="text-base">{value}</p>
+								)}
+							</div>
+						))}
+					</address>
+				</div>
 
-			{/* FAQ link */}
-			<p className="mt-10 text-sm text-muted-foreground">
+				<div className="self-start rounded-xl border border-border bg-card p-6 sm:p-8">
+					<h2 className="text-[28px]! leading-tight!">Send a message</h2>
+					<p className="mt-2 text-base text-muted-foreground">
+						Fill out the form and we&apos;ll get back to you as soon as we can.
+					</p>
+					<div className="my-7 border-t border-dotted border-foreground/25" />
+					<ContactForm />
+				</div>
+			</div>
+
+			<p className="mt-14 text-center text-base text-muted-foreground">
 				Looking for a quick answer? Check our{" "}
-				<Link href="/faq" className="font-medium text-foreground hover:underline">
+				<Link href="/faq" className="font-medium text-foreground underline underline-offset-4">
 					frequently asked questions
 				</Link>
 				.

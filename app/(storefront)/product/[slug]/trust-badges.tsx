@@ -15,12 +15,12 @@ const defaultBadges: TrustBadge[] = [
 
 export function TrustBadges({ badges = defaultBadges }: { badges?: TrustBadge[] }) {
 	return (
-		<div className="grid grid-cols-3 gap-4 rounded-xl bg-secondary/50 p-4">
+		<div className="grid grid-cols-3 gap-4 rounded-lg border border-border p-5">
 			{badges.map((badge) => (
 				<div key={badge.title} className="flex flex-col items-center text-center">
-					<badge.icon className="mb-2 h-5 w-5 text-muted-foreground" />
-					<span className="text-xs font-medium">{badge.title}</span>
-					<span className="text-[10px] text-muted-foreground">{badge.description}</span>
+					<badge.icon className="mb-2 size-5 text-foreground/70" aria-hidden="true" />
+					<span className="text-sm font-medium">{badge.title}</span>
+					<span className="mt-0.5 text-xs text-muted-foreground">{badge.description}</span>
 				</div>
 			))}
 		</div>

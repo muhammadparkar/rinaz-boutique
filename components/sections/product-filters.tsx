@@ -4,7 +4,6 @@ import { SlidersHorizontalIcon } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { type ReactNode, startTransition, useOptimistic, useState } from "react";
 import { useFormatPrice } from "@/components/currency";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -134,194 +133,130 @@ function FilterControls({ facets, showCategories = true, showCollections = true 
 
 	const hasActiveFilters = FILTER_KEYS.some((key) => searchParams.has(key));
 	const hasPrice = priceCeil > priceFloor;
-	// All groups that will render, in display order — only the first opens by default.
-	const accordionGroups = [
-		...(showCategories && facets.categories.length > 0 ? ["categories"] : []),
-		...(showCollections && facets.collections.length > 0 ? ["collections"] : []),
-		...facets.variantTypes.map((vt) => `vt-${vt.label}`),
-		...(facets.brands.length > 0 ? ["brands"] : []),
-		...(hasPrice ? ["price"] : []),
-	];
-	const accordionDefault = accordionGroups.slice(0, 1);
+
+	const optionRow = (id: string, label: string, checked: boolean, onChange: (checked: boolean) => void) => (
+		<li key={id} className="flex items-center gap-3">
+			<Checkbox id={id} checked={checked} onCheckedChange={(state) => onChange(state === true)} />
+			<label
+				htmlFor={id}
+				className={cn("cursor-pointer text-[15px]", checked ? "text-foreground" : "text-foreground/80")}
+			>
+				{label}
+			</label>
+		</li>
+	);
+	const singleGroup = (key: string, title: string, items: { name: string; slug: string }[]) => (
+		<FilterGroup title={title}>
+			<CollapsibleList
+				items={items}
+				className="space-y-3"
+				renderItem={(item) =>
+					optionRow(`${key}-${item.slug}`, item.name, searchParams.get(key) === item.slug, () =>
+						setSingle(key, item.slug),
+					)
+				}
+			/>
+		</FilterGroup>
+	);
 
 	return (
-		<div className="space-y-4">
-			<div className="flex items-center justify-between">
-				<h2 className="font-sans text-sm font-medium text-foreground">Filters</h2>
-				{hasActiveFilters && (
-					<button
-						type="button"
-						onClick={clearAll}
-						className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-					>
-						Clear all
-					</button>
-				)}
+		<div>
+			<div className="flex items-center justify-between border-b border-border pb-4">
+				<h2 className="font-(family-name:--font-storefront-body)! text-[17px]! font-medium! tracking-normal!">
+					Filters
+				</h2>
+				<button
+					type="button"
+					onClick={clearAll}
+					disabled={!hasActiveFilters}
+					className="text-sm text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
+				>
+					Clear all
+				</button>
 			</div>
 
-			<Accordion type="multiple" defaultValue={accordionDefault} className="w-full">
-				{showCategories && facets.categories.length > 0 && (
-					<AccordionItem value="categories">
-						<AccordionTrigger className="text-sm">Categories</AccordionTrigger>
-						<AccordionContent>
-							<CollapsibleList
-								items={facets.categories}
-								className="space-y-1"
-								renderItem={(category) => {
-									const isActive = searchParams.get("category") === category.slug;
-									return (
-										<li key={category.slug}>
-											<button
-												type="button"
-												onClick={() => setSingle("category", category.slug)}
-												className={cn(
-													"w-full rounded-md px-2 py-1.5 text-left text-sm transition-colors hover:bg-secondary",
-													isActive ? "font-medium text-foreground" : "text-muted-foreground",
-												)}
-											>
-												{category.name}
-											</button>
-										</li>
-									);
-								}}
-							/>
-						</AccordionContent>
-					</AccordionItem>
-				)}
+			{showCategories &&
+				facets.categories.length > 0 &&
+				singleGroup("category", "Category", facets.categories)}
+			{showCollections &&
+				facets.collections.length > 0 &&
+				singleGroup("collection", "Collection", facets.collections)}
 
-				{showCollections && facets.collections.length > 0 && (
-					<AccordionItem value="collections">
-						<AccordionTrigger className="text-sm">Collections</AccordionTrigger>
-						<AccordionContent>
-							<CollapsibleList
-								items={facets.collections}
-								className="space-y-1"
-								renderItem={(collection) => {
-									const isActive = searchParams.get("collection") === collection.slug;
-									return (
-										<li key={collection.slug}>
-											<button
-												type="button"
-												onClick={() => setSingle("collection", collection.slug)}
-												className={cn(
-													"w-full rounded-md px-2 py-1.5 text-left text-sm transition-colors hover:bg-secondary",
-													isActive ? "font-medium text-foreground" : "text-muted-foreground",
-												)}
-											>
-												{collection.name}
-											</button>
-										</li>
-									);
-								}}
-							/>
-						</AccordionContent>
-					</AccordionItem>
-				)}
+			{facets.variantTypes.map((vt) => {
+				const selectedValues = optimisticVts[vt.label] ?? [];
+				return (
+					<FilterGroup key={vt.label} title={vt.label}>
+						<CollapsibleList
+							items={vt.values}
+							className="space-y-3"
+							renderItem={(value) =>
+								optionRow(`${vt.label}-${value}`, value, selectedValues.includes(value), (checked) =>
+									toggleVariantValue(vt.label, value, checked),
+								)
+							}
+						/>
+					</FilterGroup>
+				);
+			})}
 
-				{facets.variantTypes.map((vt) => {
-					const selectedValues = optimisticVts[vt.label] ?? [];
-					return (
-						<AccordionItem key={vt.label} value={`vt-${vt.label}`}>
-							<AccordionTrigger className="text-sm">{vt.label}</AccordionTrigger>
-							<AccordionContent>
-								<CollapsibleList
-									items={vt.values}
-									className="space-y-2"
-									renderItem={(value) => {
-										const id = `${vt.label}-${value}`;
-										const checked = selectedValues.includes(value);
-										return (
-											<li key={value} className="flex items-center gap-2">
-												<Checkbox
-													id={id}
-													checked={checked}
-													onCheckedChange={(state) => toggleVariantValue(vt.label, value, state === true)}
-												/>
-												<label htmlFor={id} className="cursor-pointer text-sm text-muted-foreground">
-													{value}
-												</label>
-											</li>
-										);
-									}}
-								/>
-							</AccordionContent>
-						</AccordionItem>
-					);
-				})}
+			{facets.brands.length > 0 && singleGroup("brand", "Brand", facets.brands)}
 
-				{facets.brands.length > 0 && (
-					<AccordionItem value="brands">
-						<AccordionTrigger className="text-sm">Brands</AccordionTrigger>
-						<AccordionContent>
-							<CollapsibleList
-								items={facets.brands}
-								className="space-y-1"
-								renderItem={(brand) => {
-									const isActive = searchParams.get("brand") === brand.slug;
-									return (
-										<li key={brand.slug}>
-											<button
-												type="button"
-												onClick={() => setSingle("brand", brand.slug)}
-												className={cn(
-													"w-full rounded-md px-2 py-1.5 text-left text-sm transition-colors hover:bg-secondary",
-													isActive ? "font-medium text-foreground" : "text-muted-foreground",
-												)}
-											>
-												{brand.name}
-											</button>
-										</li>
-									);
-								}}
-							/>
-						</AccordionContent>
-					</AccordionItem>
-				)}
-
-				{hasPrice && (
-					<AccordionItem value="price">
-						<AccordionTrigger className="text-sm">Price</AccordionTrigger>
-						<AccordionContent>
-							<div className="px-1 pt-2">
-								<Slider
-									value={priceRange}
-									min={priceFloor}
-									max={priceCeil}
-									step={1}
-									minStepsBetweenThumbs={1}
-									onValueChange={(value) => setPriceRange(value as [number, number])}
-									onValueCommit={([min = priceFloor, max = priceCeil]) =>
-										commit((params) => {
-											if (min <= priceFloor) {
-												params.delete("priceMin");
-											} else {
-												params.set("priceMin", String(min));
-											}
-											if (max >= priceCeil) {
-												params.delete("priceMax");
-											} else {
-												params.set("priceMax", String(max));
-											}
-										})
+			{hasPrice && (
+				<FilterGroup title="Price">
+					<div className="px-1 pt-2">
+						<Slider
+							value={priceRange}
+							min={priceFloor}
+							max={priceCeil}
+							step={1}
+							minStepsBetweenThumbs={1}
+							onValueChange={(value) => setPriceRange(value as [number, number])}
+							onValueCommit={([min = priceFloor, max = priceCeil]) =>
+								commit((params) => {
+									if (min <= priceFloor) {
+										params.delete("priceMin");
+									} else {
+										params.set("priceMin", String(min));
 									}
-								/>
-								<div className="mt-3 flex justify-between text-xs text-muted-foreground">
-									<span>{formatPrice(priceRange[0])}</span>
-									<span>{formatPrice(priceRange[1])}</span>
-								</div>
-							</div>
-						</AccordionContent>
-					</AccordionItem>
-				)}
-			</Accordion>
+									if (max >= priceCeil) {
+										params.delete("priceMax");
+									} else {
+										params.set("priceMax", String(max));
+									}
+								})
+							}
+						/>
+						<div className="mt-4 flex justify-between text-[15px] text-foreground tabular-nums">
+							<span>{formatPrice(priceRange[0])}</span>
+							<span>{formatPrice(priceRange[1])}</span>
+						</div>
+					</div>
+				</FilterGroup>
+			)}
 		</div>
+	);
+}
+
+function FilterGroup({ title, children }: { title: string; children: ReactNode }) {
+	return (
+		<section className="border-b border-border py-6">
+			<h3 className="mb-4 font-(family-name:--font-storefront-body)! text-sm! font-medium! tracking-[0.08em]! text-foreground uppercase">
+				{title}
+			</h3>
+			{children}
+		</section>
 	);
 }
 
 /** Desktop sidebar filters (hidden on small screens — use `ProductFiltersMobile` there). */
 export function ProductFilters({ className, ...props }: FilterControlsProps & { className?: string }) {
 	return (
-		<aside className={cn("hidden lg:block", className)}>
+		<aside
+			className={cn(
+				"hidden lg:sticky lg:top-36 lg:block lg:max-h-[calc(100vh-10rem)] lg:self-start lg:overflow-y-auto",
+				className,
+			)}
+		>
 			<FilterControls {...props} />
 		</aside>
 	);

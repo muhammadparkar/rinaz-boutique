@@ -93,7 +93,7 @@ export function Hero({
 							</span>
 						)}
 						<span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-linear-to-t from-black/75 to-transparent p-3 pt-16 sm:p-4 sm:pt-20">
-							<span className="font-display text-xl leading-tight sm:text-2xl">{section.label}</span>
+							<span className="font-display text-2xl leading-tight sm:text-3xl">{section.label}</span>
 							<span aria-hidden className="hero-arrow text-sm transition-transform">
 								→
 							</span>
