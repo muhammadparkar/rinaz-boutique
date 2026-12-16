@@ -2,22 +2,22 @@
 
 import {
 	ArrowUpRight,
-	ChevronsUpDown,
+	Ellipsis,
 	Eye,
 	LogOut,
-	Menu,
 	Moon,
-	PanelLeftClose,
-	PanelLeftOpen,
+	PanelLeft,
+	Settings,
 	ShieldCheck,
 	Sparkles,
 	Sun,
 	User,
 } from "lucide-react";
-import Image from "next/image";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useTheme } from "next-themes";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useId, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/admin/ui/button";
 import {
@@ -35,19 +35,13 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/admin/ui/dropdown-menu";
-import {
-	Sheet,
-	SheetContent,
-	SheetDescription,
-	SheetHeader,
-	SheetTitle,
-	SheetTrigger,
-} from "@/components/admin/ui/sheet";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/admin/ui/sheet";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/admin/ui/tooltip";
 import type { Role } from "@/lib/admin/model";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
-import { AdminSearch, AdminNavigation as Navigation } from "./navigation";
+import { EASE, Mark, SMOOTH } from "./kestrel";
+import { AdminSearch, AdminNavigation as Navigation, useVisibleGroups } from "./navigation";
 import { Toasts } from "./operations/components/ui";
 import { OperationsStorage } from "./operations/workspace";
 import { useAdmin } from "./provider";
@@ -60,47 +54,179 @@ const roleCapabilities: Record<Role, string[]> = {
 	"Catalog Manager": ["Products & Categories", "Stock Adjustment", "Media Assets"],
 };
 
-function AdminLogo({ compact = false, className }: { compact?: boolean; className?: string }) {
+/** Light/dark segmented toggle; the soft pill glides between the two. */
+function ThemeSegment({ vertical = false }: { vertical?: boolean }) {
+	const { resolvedTheme, setTheme } = useTheme();
+	const uid = useId();
+	const [mounted, setMounted] = useState(false);
+	useEffect(() => setMounted(true), []);
 	return (
-		<Image
-			src={compact ? "/brand/rinaz-R-v3.png" : "/brand/rinaz-v3.png"}
-			alt={compact ? "RINAZ monogram" : "RINAZ STUDIO"}
-			width={compact ? 900 : 1220}
-			height={compact ? 750 : 361}
-			sizes={compact ? "36px" : "168px"}
-			className={cn("h-auto object-contain", compact ? "w-9" : "w-42", className)}
-		/>
+		<fieldset
+			aria-label="Theme"
+			className={cn(
+				"m-0 inline-flex min-w-0 rounded-full border-0 bg-ops-sunken p-[3px]",
+				vertical && "flex-col",
+			)}
+		>
+			{(["light", "dark"] as const).map((t) => {
+				const on = mounted && resolvedTheme === t;
+				const Icon = t === "light" ? Sun : Moon;
+				return (
+					<button
+						key={t}
+						type="button"
+						aria-pressed={on}
+						aria-label={`${t === "light" ? "Light" : "Dark"} theme`}
+						onClick={() => setTheme(t)}
+						className={cn(
+							"relative grid h-7 w-8 place-items-center rounded-full transition-colors",
+							on ? "text-ks-brand-ink" : "text-ops-faint hover:text-ops-ink",
+						)}
+					>
+						{on && (
+							<motion.span
+								layoutId={`${uid}-theme`}
+								className="absolute inset-0 rounded-full bg-ks-soft2"
+								transition={SMOOTH}
+							/>
+						)}
+						<Icon size={16} className="relative" aria-hidden />
+					</button>
+				);
+			})}
+		</fieldset>
 	);
 }
 
-function AdminThemeToggle() {
-	const { setTheme } = useTheme();
+/** Current page name for the breadcrumb, from the navigation config. */
+function useCurrentLabel() {
+	const path = usePathname();
+	const params = useSearchParams();
+	const groups = useVisibleGroups();
+	for (const group of groups) {
+		const children = "children" in group ? group.children : undefined;
+		const exact = children?.find((c) => {
+			const [p, q = ""] = c.href.split("?");
+			return p === path && new URLSearchParams(q).toString() === params.toString();
+		});
+		if (exact) return `${group.name} · ${exact.name}`;
+		if (children?.some((c) => c.href.split("?")[0] === path)) return group.name;
+		if ("href" in group && group.href === path) return group.name;
+	}
+	return path.startsWith("/admin/preview") ? "Preview" : "Studio";
+}
+
+function Breadcrumb() {
+	const label = useCurrentLabel();
 	return (
-		<DropdownMenu>
-			<DropdownMenuTrigger asChild>
-				<Button
-					variant="ghost"
-					size="icon-sm"
-					aria-label="Change theme"
-					className="size-7 text-muted-foreground hover:text-foreground"
+		<div className="flex min-w-0 items-center gap-2 text-sm">
+			<span className="hidden truncate text-ops-muted sm:inline">RINAZ Studio</span>
+			<span className="hidden text-ops-faint sm:inline" aria-hidden>
+				/
+			</span>
+			<AnimatePresence mode="wait" initial={false}>
+				<motion.span
+					key={label}
+					className="truncate font-semibold"
+					initial={{ opacity: 0, y: 6 }}
+					animate={{ opacity: 1, y: 0 }}
+					exit={{ opacity: 0, y: -6 }}
+					transition={{ duration: 0.2 }}
 				>
-					<Sun className="size-3.5 dark:hidden" />
-					<Moon className="hidden size-3.5 dark:block" />
-				</Button>
-			</DropdownMenuTrigger>
-			<DropdownMenuContent align="end" className="admin-content-theme">
-				<DropdownMenuItem onClick={() => setTheme("light")}>Light</DropdownMenuItem>
-				<DropdownMenuItem onClick={() => setTheme("dark")}>Dark</DropdownMenuItem>
-				<DropdownMenuItem onClick={() => setTheme("system")}>System</DropdownMenuItem>
-			</DropdownMenuContent>
-		</DropdownMenu>
+					{label}
+				</motion.span>
+			</AnimatePresence>
+		</div>
+	);
+}
+
+/** Phone and tablet: the first four sections in a tab bar, everything else behind More. */
+function TabBar({ onMore, moreOpen }: { onMore: () => void; moreOpen: boolean }) {
+	const path = usePathname();
+	const groups = useVisibleGroups().slice(0, 4);
+	const uid = useId();
+	const hrefOf = (g: (typeof groups)[number]) =>
+		"children" in g ? g.children[0].href : "href" in g ? g.href : "/admin";
+	const isOn = (g: (typeof groups)[number]) =>
+		"children" in g ? g.children.some((c) => c.href.split("?")[0] === path) : hrefOf(g) === path;
+	const anyOn = groups.some(isOn);
+	return (
+		<nav
+			aria-label="Main"
+			className="fixed inset-x-0 bottom-0 z-40 border-t border-ops-rail-line bg-ops-rail px-3 pt-2 pb-[max(8px,env(safe-area-inset-bottom))] lg:hidden"
+		>
+			<ul className="mx-auto grid max-w-md grid-cols-5 gap-1">
+				{groups.map((g) => {
+					const on = isOn(g);
+					const Icon = g.icon;
+					return (
+						<li key={g.name}>
+							<Link
+								href={hrefOf(g)}
+								aria-current={on ? "page" : undefined}
+								className={cn(
+									"relative flex h-12 w-full flex-col items-center justify-center gap-0.5 rounded-[14px] text-[11px] font-semibold transition-colors",
+									on ? "text-ks-brand-ink" : "text-ops-muted",
+								)}
+							>
+								{on && !moreOpen && (
+									<motion.span
+										layoutId={`${uid}-tab`}
+										className="absolute inset-0 rounded-[14px] bg-ks-soft2"
+										transition={SMOOTH}
+									/>
+								)}
+								<Icon size={18} strokeWidth={1.8} className="relative" aria-hidden />
+								<span className="relative max-w-full truncate px-1">{g.name}</span>
+							</Link>
+						</li>
+					);
+				})}
+				<li>
+					<button
+						type="button"
+						aria-haspopup="dialog"
+						aria-expanded={moreOpen}
+						onClick={onMore}
+						className={cn(
+							"relative flex h-12 w-full flex-col items-center justify-center gap-0.5 rounded-[14px] text-[11px] font-semibold transition-colors",
+							moreOpen || !anyOn ? "text-ks-brand-ink" : "text-ops-muted",
+						)}
+					>
+						{(moreOpen || !anyOn) && (
+							<motion.span
+								layoutId={`${uid}-tab`}
+								className="absolute inset-0 rounded-[14px] bg-ks-soft2"
+								transition={SMOOTH}
+							/>
+						)}
+						<Ellipsis size={18} strokeWidth={1.8} className="relative" aria-hidden />
+						<span className="relative">More</span>
+					</button>
+				</li>
+			</ul>
+		</nav>
+	);
+}
+
+/** Each page rises into place when the route changes. */
+function PageTransition({ children }: { children: React.ReactNode }) {
+	const path = usePathname();
+	return (
+		<motion.div
+			key={path}
+			initial={{ opacity: 0, y: 14 }}
+			animate={{ opacity: 1, y: 0 }}
+			transition={{ duration: 0.5, ease: EASE }}
+		>
+			{children}
+		</motion.div>
 	);
 }
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
-	const [collapsed, setCollapsed] = useState(false);
-	const [animateSidebar, setAnimateSidebar] = useState(false);
-	const [mobileOpen, setMobileOpen] = useState(false);
+	const [rail, setRail] = useState(false);
+	const [moreOpen, setMoreOpen] = useState(false);
 	const [profileOpen, setProfileOpen] = useState(false);
 	const { role, ready, storageError } = useAdmin();
 	const signOut = async () => {
@@ -117,415 +243,268 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 		const handleKeyDown = (event: KeyboardEvent) => {
 			if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "b") {
 				event.preventDefault();
-				setAnimateSidebar(true);
-				setCollapsed((prev) => !prev);
+				setRail((prev) => !prev);
 			}
 		};
 		window.addEventListener("keydown", handleKeyDown);
 		return () => window.removeEventListener("keydown", handleKeyDown);
 	}, []);
 
+	const profileMenu = (
+		<DropdownMenu>
+			<DropdownMenuTrigger asChild>
+				<button
+					type="button"
+					aria-label={`Account menu, signed in as ${role}`}
+					className="ml-1 grid size-9 place-items-center rounded-full bg-ks-soft2 text-sm font-semibold text-ks-brand-ink transition-transform duration-300 active:scale-95"
+				>
+					LU
+				</button>
+			</DropdownMenuTrigger>
+			<DropdownMenuContent
+				align="end"
+				sideOffset={8}
+				className="admin-content-theme w-60 rounded-[14px] border border-ops-line p-1.5 shadow-ops-float"
+			>
+				<DropdownMenuLabel className="px-2.5 py-2 font-normal">
+					<p className="text-sm font-semibold text-ops-ink">Login user</p>
+					<p className="text-xs text-ops-muted">{role} account</p>
+				</DropdownMenuLabel>
+				<DropdownMenuSeparator className="my-1" />
+				<DropdownMenuItem
+					className="gap-2.5 rounded-[9px] px-2.5 py-2 text-sm"
+					onClick={() => setProfileOpen(true)}
+				>
+					<User className="size-4 text-ops-muted" />
+					View profile
+				</DropdownMenuItem>
+				<DropdownMenuItem asChild className="gap-2.5 rounded-[9px] px-2.5 py-2 text-sm">
+					<Link href="/admin/team">
+						<ShieldCheck className="size-4 text-ops-muted" />
+						Roles &amp; permissions
+					</Link>
+				</DropdownMenuItem>
+				<DropdownMenuSeparator className="my-1" />
+				<DropdownMenuItem
+					className="gap-2.5 rounded-[9px] px-2.5 py-2 text-sm text-ops-bad focus:bg-ops-bad-soft focus:text-ops-bad"
+					onClick={signOut}
+				>
+					<LogOut className="size-4" />
+					Log out
+				</DropdownMenuItem>
+			</DropdownMenuContent>
+		</DropdownMenu>
+	);
+
 	return (
-		<div className="admin-workspace min-h-screen bg-ops-bg">
-			<a
-				href="#admin-main"
-				className="sr-only focus:not-sr-only focus:fixed focus:z-[100] focus:bg-background focus:p-4"
-			>
-				Skip to admin content
-			</a>
-			<div
-				className={cn(
-					"flex lg:grid ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-					animateSidebar && "transition-[grid-template-columns] duration-250",
-				)}
-				style={{ gridTemplateColumns: collapsed ? "80px minmax(0,1fr)" : "244px minmax(0,1fr)" }}
-			>
-				<aside
-					className={cn(
-						"sticky top-0 hidden h-screen min-w-0 overflow-hidden flex-col border-r border-ops-rail-line bg-ops-rail p-3 text-ops-rail-ink lg:flex",
-					)}
+		<MotionConfig reducedMotion="user">
+			<div className="admin-workspace flex min-h-screen bg-ops-bg text-ops-ink">
+				<a
+					href="#admin-main"
+					className="sr-only focus:not-sr-only focus:fixed focus:z-[100] focus:bg-ops-surface focus:p-4"
+				>
+					Skip to admin content
+				</a>
+
+				{/* sidebar (lg+) */}
+				<motion.aside
+					className="sticky top-0 z-20 hidden h-screen flex-none flex-col gap-2 overflow-hidden border-r border-ops-rail-line bg-ops-rail px-3 pt-[18px] pb-3.5 lg:flex"
+					initial={false}
+					animate={{ width: rail ? 76 : 248 }}
+					transition={{ duration: 0.32, ease: EASE }}
+					aria-label="Sidebar"
 				>
 					<Link
 						href="/admin"
 						aria-label="RINAZ administration home"
-						className={cn(
-							"mb-4 mt-1 flex min-h-12 flex-col justify-center transition-opacity hover:opacity-90",
-							collapsed ? "items-center" : "items-start px-2",
-						)}
+						className={cn("mb-2 flex h-11 flex-none items-center gap-2.5", rail ? "justify-center" : "px-2")}
 					>
-						<AdminLogo compact={collapsed} />
-						{!collapsed && (
-							<span className="mt-2.5 text-[9px] font-semibold tracking-[0.22em] text-ops-rail-muted">
-								ADMINISTRATION
-							</span>
+						<Mark />
+						{!rail && (
+							<span className="text-lg font-semibold tracking-[-0.01em] whitespace-nowrap">RINAZ</span>
 						)}
 					</Link>
-					<div className="min-h-0 flex-1 overflow-y-auto pr-0.5">
-						<Suspense fallback={<p className="text-sm">Navigation</p>}>
-							<Navigation collapsed={collapsed} />
+					<div className="admin-scroll -mr-1 min-h-0 flex-1 overflow-x-hidden overflow-y-auto pr-1">
+						<Suspense fallback={null}>
+							<Navigation collapsed={rail} />
 						</Suspense>
 					</div>
 					<div
 						className={cn(
-							"mt-auto border-t border-ops-rail-line/80 pt-2",
-							collapsed ? "flex flex-col items-center gap-1.5" : "flex flex-col gap-1",
+							"flex items-center gap-2 px-1 pt-1.5",
+							rail ? "flex-col justify-center" : "justify-between",
 						)}
 					>
-						{collapsed ? (
-							<DropdownMenu>
-								<TooltipProvider delayDuration={150}>
-									<Tooltip>
-										<TooltipTrigger asChild>
-											<DropdownMenuTrigger asChild>
-												<button
-													type="button"
-													aria-label="Login user profile menu"
-													className="relative flex size-9 items-center justify-center rounded-lg bg-ops-rail-2/50 text-ops-rail-muted ring-1 ring-white/10 transition-colors hover:bg-ops-rail-2 hover:text-ops-rail-ink focus-visible:outline-2 focus-visible:outline-ops-gold"
-												>
-													<User className="size-4 text-ops-rail-ink" />
-													<span className="absolute bottom-1 right-1 size-2 rounded-full bg-emerald-500 ring-2 ring-[#121110]" />
-												</button>
-											</DropdownMenuTrigger>
-										</TooltipTrigger>
-										<TooltipContent side="right" sideOffset={12}>
-											Login user ({role})
-										</TooltipContent>
-									</Tooltip>
-								</TooltipProvider>
-								<DropdownMenuContent
-									side="right"
-									align="end"
-									sideOffset={12}
-									className="admin-content-theme w-56 rounded-xl border border-border/80 p-1.5 shadow-xl"
-								>
-									<DropdownMenuLabel className="font-normal px-2.5 py-1.5">
-										<div className="flex items-center gap-2.5">
-											<div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground font-semibold text-xs">
-												LU
-											</div>
-											<div className="flex flex-col min-w-0 leading-tight">
-												<p className="text-xs font-semibold text-foreground truncate">Login user</p>
-												<p className="text-[11px] text-muted-foreground truncate">{role} account</p>
-											</div>
-										</div>
-									</DropdownMenuLabel>
-									<DropdownMenuSeparator className="my-1" />
-									<DropdownMenuItem
-										className="flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
-										onClick={() => setProfileOpen(true)}
-									>
-										<User className="size-3.5 text-muted-foreground" />
-										<span>View Profile</span>
-									</DropdownMenuItem>
-									<DropdownMenuItem asChild>
-										<Link
-											href="/admin/team"
-											className="flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
-										>
-											<ShieldCheck className="size-3.5 text-muted-foreground" />
-											<span>Role & Permissions</span>
-										</Link>
-									</DropdownMenuItem>
-									<DropdownMenuSeparator className="my-1" />
-									<DropdownMenuItem
-										className="flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-destructive focus:bg-destructive/10 focus:text-destructive"
-										onClick={signOut}
-									>
-										<LogOut className="size-3.5" />
-										<span>Log out</span>
-									</DropdownMenuItem>
-								</DropdownMenuContent>
-							</DropdownMenu>
-						) : (
-							<DropdownMenu>
-								<DropdownMenuTrigger asChild>
+						<ThemeSegment vertical={rail} />
+						{!rail && <span className="text-xs whitespace-nowrap text-ops-faint">{role}</span>}
+					</div>
+				</motion.aside>
+
+				{/* main column */}
+				<div className="flex min-w-0 flex-1 flex-col">
+					<header className="sticky top-0 z-30 flex h-16 flex-none items-center gap-3 bg-ops-bg/85 px-4 backdrop-blur-md sm:px-5 lg:px-6">
+						<span className="lg:hidden">
+							<Mark size={34} />
+						</span>
+						<TooltipProvider delayDuration={150}>
+							<Tooltip>
+								<TooltipTrigger asChild>
 									<button
 										type="button"
-										className="group flex w-full items-center gap-2.5 rounded-lg border border-transparent p-2 text-left transition-all hover:border-ops-rail-line hover:bg-ops-rail-2/80 focus-visible:outline-2 focus-visible:outline-ops-gold"
+										className="ks-icon hidden lg:grid"
+										aria-label={rail ? "Expand sidebar (⌘B)" : "Collapse sidebar (⌘B)"}
+										aria-pressed={rail}
+										onClick={() => setRail((r) => !r)}
 									>
-										<div className="relative flex size-8 shrink-0 items-center justify-center rounded-lg bg-ops-rail-2 text-ops-rail-ink ring-1 ring-white/10 shadow-xs">
-											<User className="size-4 text-ops-rail-ink" />
-											<span className="absolute bottom-0 right-0 size-2 rounded-full bg-emerald-500 ring-2 ring-[#121110]" />
-										</div>
-										<div className="flex flex-1 flex-col min-w-0 leading-tight">
-											<span className="text-xs font-semibold text-ops-rail-ink truncate group-hover:text-white">
-												Login user
-											</span>
-											<div className="flex items-center gap-1.5 mt-0.5">
-												<span className="text-[10px] font-medium text-ops-rail-muted truncate capitalize">
-													{role}
-												</span>
-												<span className="size-1 rounded-full bg-ops-rail-muted/50" />
-												<span className="text-[10px] text-emerald-500 font-medium">Active</span>
-											</div>
-										</div>
-										<ChevronsUpDown className="size-3.5 shrink-0 text-ops-rail-muted/70 transition-colors group-hover:text-ops-rail-ink" />
+										<PanelLeft size={18} aria-hidden />
 									</button>
-								</DropdownMenuTrigger>
-								<DropdownMenuContent
-									side="top"
-									align="start"
-									sideOffset={8}
-									className="admin-content-theme w-56 rounded-xl border border-border/80 p-1.5 shadow-xl"
-								>
-									<DropdownMenuLabel className="font-normal px-2.5 py-1.5">
-										<div className="flex items-center gap-2.5">
-											<div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground font-semibold text-xs">
-												LU
-											</div>
-											<div className="flex flex-col min-w-0 leading-tight">
-												<p className="text-xs font-semibold text-foreground truncate">Login user</p>
-												<p className="text-[11px] text-muted-foreground truncate">{role} account</p>
-											</div>
-										</div>
-									</DropdownMenuLabel>
-									<DropdownMenuSeparator className="my-1" />
-									<DropdownMenuItem
-										className="flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
-										onClick={() => setProfileOpen(true)}
-									>
-										<User className="size-3.5 text-muted-foreground" />
-										<span>View Profile</span>
-									</DropdownMenuItem>
-									<DropdownMenuItem asChild>
-										<Link
-											href="/admin/team"
-											className="flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
-										>
-											<ShieldCheck className="size-3.5 text-muted-foreground" />
-											<span>Role & Permissions</span>
-										</Link>
-									</DropdownMenuItem>
-									<DropdownMenuSeparator className="my-1" />
-									<DropdownMenuItem
-										className="flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-destructive focus:bg-destructive/10 focus:text-destructive"
-										onClick={signOut}
-									>
-										<LogOut className="size-3.5" />
-										<span>Log out</span>
-									</DropdownMenuItem>
-								</DropdownMenuContent>
-							</DropdownMenu>
-						)}
-					</div>
-				</aside>
-				<div className="min-w-0 flex-1">
-					<header className="admin-content-theme sticky top-0 z-30 flex h-12 items-center justify-between gap-3 border-b border-border bg-background/95 px-4 backdrop-blur-md sm:px-6 text-foreground">
-						<div className="flex items-center gap-3">
-							<Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-								<SheetTrigger asChild>
-									<Button
-										className="lg:hidden"
-										variant="outline"
-										size="icon-sm"
-										aria-label="Open admin navigation"
-									>
-										<Menu className="size-3.5" />
-									</Button>
-								</SheetTrigger>
-								<SheetContent
-									side="left"
-									className="admin-workspace bg-ops-rail text-ops-rail-ink data-[state=open]:duration-250 data-[state=closed]:duration-200 ease-out motion-reduce:animate-none motion-reduce:transition-none [&>button]:size-7 [&>button]:grid [&>button]:place-items-center"
-								>
-									<SheetHeader>
-										<Link
-											href="/admin"
-											aria-label="RINAZ administration home"
-											onClick={() => setMobileOpen(false)}
-											className="mb-2 w-fit"
-										>
-											<AdminLogo />
-										</Link>
-										<SheetTitle className="sr-only">RINAZ administration</SheetTitle>
-										<SheetDescription className="text-ops-rail-muted">
-											Manage your studio workspace.
-										</SheetDescription>
-									</SheetHeader>
-									<div className="flex-1 overflow-auto p-4">
-										<Suspense>
-											<Navigation collapsed={false} onNavigate={() => setMobileOpen(false)} />
-										</Suspense>
-									</div>
-									<div className="border-t border-ops-rail-line p-4">
-										<button
-											type="button"
-											onClick={() => {
-												setMobileOpen(false);
-												setProfileOpen(true);
-											}}
-											className="flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-xs text-ops-rail-muted transition-colors hover:bg-ops-rail-2 hover:text-ops-rail-ink"
-										>
-											<div className="relative flex size-7 shrink-0 items-center justify-center rounded-full bg-ops-rail-2 text-ops-rail-ink ring-1 ring-ops-rail-line">
-												<User className="size-4" />
-												<span className="absolute -bottom-0.5 -right-0.5 size-1.5 rounded-full bg-emerald-500 ring-2 ring-ops-rail" />
-											</div>
-											<div className="flex flex-col text-left leading-tight truncate">
-												<span className="font-medium text-ops-rail-ink truncate">Login user</span>
-												<span className="text-[10px] text-ops-rail-muted truncate">{role} account</span>
-											</div>
-										</button>
-									</div>
-								</SheetContent>
-							</Sheet>
-							<TooltipProvider delayDuration={150}>
-								<Tooltip>
-									<TooltipTrigger asChild>
-										<Button
-											variant="ghost"
-											size="icon-sm"
-											aria-label={collapsed ? "Expand sidebar (⌘B)" : "Collapse sidebar (⌘B)"}
-											className="hidden text-muted-foreground hover:bg-muted hover:text-foreground lg:inline-flex"
-											onClick={(event) => {
-												setAnimateSidebar(event.detail > 0);
-												setCollapsed((prev) => !prev);
-											}}
-										>
-											{collapsed ? (
-												<PanelLeftOpen className="size-4" />
-											) : (
-												<PanelLeftClose className="size-4" />
-											)}
-										</Button>
-									</TooltipTrigger>
-									<TooltipContent side="bottom" sideOffset={8}>
-										{collapsed ? "Expand sidebar (⌘B)" : "Collapse sidebar (⌘B)"}
-									</TooltipContent>
-								</Tooltip>
-							</TooltipProvider>
+								</TooltipTrigger>
+								<TooltipContent side="bottom" sideOffset={8}>
+									{rail ? "Expand sidebar (⌘B)" : "Collapse sidebar (⌘B)"}
+								</TooltipContent>
+							</Tooltip>
+						</TooltipProvider>
+						<Suspense fallback={null}>
+							<Breadcrumb />
+						</Suspense>
+						<div className="ml-auto flex items-center gap-1.5">
 							<AdminSearch />
-							<div className="hidden items-center gap-2 xl:flex">
-								<div className="h-4 w-px bg-border/70" />
-								<div className="leading-tight">
-									<p className="text-xs font-medium text-foreground">Studio workspace</p>
-									<p className="text-[10px] text-muted-foreground">Signed in as {role}</p>
-								</div>
-							</div>
-						</div>
-						<div className="flex items-center gap-2">
-							<span className="text-xs text-muted-foreground">{role}</span>
-							<AdminThemeToggle />
-							<Button asChild variant="outline" size="default" className="h-7 gap-1.5 px-2.5 text-xs">
+							<Button asChild variant="outline" size="sm" className="hidden md:inline-flex">
 								<Link href="/admin/preview">
-									<Eye className="size-3.5" />
-									<span>Preview</span>
+									<Eye />
+									Preview
 								</Link>
 							</Button>
-							<Button
-								asChild
-								variant="ghost"
-								size="default"
-								className="hidden h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground sm:inline-flex"
+							<a
+								href="/"
+								target="_blank"
+								rel="noopener noreferrer"
+								className="ks-icon"
+								aria-label="Open storefront in a new tab"
 							>
-								<a href="/" target="_blank" rel="noopener noreferrer">
-									<span>Storefront</span>
-									<ArrowUpRight className="size-3.5" />
-								</a>
-							</Button>
+								<ArrowUpRight size={18} aria-hidden />
+							</a>
+							<Link href="/admin/settings/store" className="ks-icon hidden sm:grid" aria-label="Settings">
+								<Settings size={18} aria-hidden />
+							</Link>
+							{profileMenu}
 						</div>
 					</header>
+
 					<OperationsStorage />
 					{storageError && (
-						<div role="alert" className="border-b bg-secondary px-4 py-3 text-sm sm:px-6">
+						<div
+							role="alert"
+							className="mx-4 mb-3 rounded-[14px] bg-ops-bad-soft px-4 py-3 text-sm text-ops-bad sm:mx-5 lg:mx-6"
+						>
 							Save problem: {storageError} Your last successfully saved data is preserved.
 						</div>
 					)}
+
 					<main
 						id="admin-main"
-						className="admin-content-theme mx-auto max-w-[1360px] p-4 pb-24 sm:p-6 lg:p-8"
+						className="admin-content-theme mx-auto w-full max-w-[100rem] flex-1 px-4 pb-28 sm:px-5 lg:px-6 lg:pb-12"
 					>
-						{!ready && <AdminWorkspaceSkeleton />}
-						<div key={ready ? "loaded" : "loading"} hidden={!ready}>
-							{children}
+						{/* Skeleton handoff: skeleton and page share one grid cell and cross-fade. */}
+						<div className="grid *:col-start-1 *:row-start-1">
+							<AnimatePresence>
+								{!ready && (
+									<motion.div
+										key="skeleton"
+										aria-hidden
+										exit={{ opacity: 0 }}
+										transition={{ duration: 0.35, ease: EASE }}
+									>
+										<AdminWorkspaceSkeleton />
+									</motion.div>
+								)}
+							</AnimatePresence>
+							<motion.div
+								inert={!ready}
+								initial={false}
+								animate={{ opacity: ready ? 1 : 0 }}
+								transition={{ duration: 0.45, ease: EASE }}
+							>
+								<PageTransition>{children}</PageTransition>
+							</motion.div>
 						</div>
 					</main>
 				</div>
-			</div>
-			<Toasts />
-			<Dialog open={profileOpen} onOpenChange={setProfileOpen}>
-				<DialogContent className="admin-content-theme max-w-md overflow-hidden rounded-2xl p-0 border border-border/80 shadow-2xl">
-					{/* Luxury Monogram Header Banner */}
-					<div className="relative overflow-hidden bg-gradient-to-br from-ops-rail via-stone-900 to-ops-rail-2 p-6 text-ops-rail-ink border-b border-ops-rail-line">
-						<div className="absolute right-0 top-0 translate-x-4 -translate-y-4 size-32 rounded-full bg-ops-gold/10 blur-2xl pointer-events-none" />
-						<div className="flex items-start justify-between gap-4">
+
+				<Suspense fallback={null}>
+					<TabBar onMore={() => setMoreOpen((o) => !o)} moreOpen={moreOpen} />
+				</Suspense>
+				<Sheet open={moreOpen} onOpenChange={setMoreOpen}>
+					<SheetContent side="left" className="admin-workspace w-[280px] bg-ops-rail p-3 text-ops-ink">
+						<SheetHeader className="flex-row items-center gap-2.5 px-2">
+							<Mark size={32} />
+							<SheetTitle className="text-lg font-semibold">RINAZ</SheetTitle>
+							<SheetDescription className="sr-only">All admin sections</SheetDescription>
+						</SheetHeader>
+						<div className="min-h-0 flex-1 overflow-y-auto">
+							<Suspense fallback={null}>
+								<Navigation collapsed={false} onNavigate={() => setMoreOpen(false)} />
+							</Suspense>
+						</div>
+						<div className="flex items-center justify-between px-1 pt-2">
+							<ThemeSegment />
+							<span className="text-xs text-ops-faint">{role}</span>
+						</div>
+					</SheetContent>
+				</Sheet>
+
+				<Toasts />
+
+				<Dialog open={profileOpen} onOpenChange={setProfileOpen}>
+					<DialogContent className="admin-content-theme max-w-md overflow-hidden rounded-[22px] border border-ops-line p-0 shadow-ops-float">
+						<div className="relative overflow-hidden bg-[radial-gradient(120%_100%_at_100%_0%,color-mix(in_oklab,var(--ks-accent)_60%,transparent),transparent_62%),linear-gradient(145deg,color-mix(in_oklab,var(--ks-accent)_52%,#061021),color-mix(in_oklab,var(--ks-accent)_20%,#03070f))] p-6 text-[#f3f6fb]">
 							<div className="flex items-center gap-4">
-								<div className="relative flex size-14 shrink-0 items-center justify-center rounded-2xl bg-ops-rail text-ops-gold ring-2 ring-ops-gold/30 shadow-lg">
-									<User className="size-7" />
-									<span className="absolute -bottom-1 -right-1 flex items-center gap-1 rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-semibold text-emerald-400 ring-2 ring-ops-rail">
-										<span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
-										Live
-									</span>
+								<div className="grid size-14 flex-none place-items-center rounded-2xl bg-white/15 text-lg font-semibold ring-1 ring-white/25">
+									LU
 								</div>
 								<div>
-									<h2 className="text-base font-semibold tracking-tight text-ops-rail-ink">Login user</h2>
-									<p className="text-xs text-ops-rail-muted">admin@rinaz-boutique.com</p>
-									<div className="mt-2 flex items-center gap-2">
-										<span className="inline-flex items-center gap-1 rounded-full border border-ops-gold/40 bg-ops-gold/15 px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-ops-gold uppercase">
-											<Sparkles className="size-2.5" />
-											{role}
-										</span>
-										<span className="text-[11px] text-ops-rail-muted/90">Studio Workspace</span>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-
-					<div className="p-6 space-y-5">
-						<DialogHeader className="sr-only">
-							<DialogTitle>User Profile</DialogTitle>
-							<DialogDescription>Administrative account details and role permissions.</DialogDescription>
-						</DialogHeader>
-
-						{/* Session Overview */}
-						<div className="rounded-xl border border-border/70 bg-card p-3.5 space-y-2.5">
-							<p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-								Session Overview
-							</p>
-							<div className="grid grid-cols-2 gap-2 text-xs">
-								<div className="rounded-lg bg-muted/40 p-2.5">
-									<p className="text-[10px] text-muted-foreground">Account Type</p>
-									<p className="font-medium text-foreground mt-0.5">Studio Administrator</p>
-								</div>
-								<div className="rounded-lg bg-muted/40 p-2.5">
-									<p className="text-[10px] text-muted-foreground">Environment</p>
-									<p className="font-medium text-emerald-600 dark:text-emerald-400 mt-0.5">
-										Authenticated (Demo)
-									</p>
-								</div>
-							</div>
-						</div>
-
-						{/* Role Capabilities */}
-						<div className="space-y-2">
-							<p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-								Active Capabilities
-							</p>
-							<div className="flex flex-wrap gap-1.5">
-								{(roleCapabilities[role] ?? roleCapabilities.Owner).map((badge) => (
-									<span
-										key={badge}
-										className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/50 px-2 py-1 text-[11px] text-foreground"
-									>
-										<ShieldCheck className="size-3 text-emerald-500" />
-										{badge}
+									<h2 className="text-base font-semibold">Login user</h2>
+									<p className="text-xs text-white/75">admin@rinaz-boutique.com</p>
+									<span className="mt-2 inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold">
+										<Sparkles className="size-3" />
+										{role}
 									</span>
-								))}
+								</div>
 							</div>
 						</div>
-
-						<div className="flex items-center justify-between border-t border-border/70 pt-4">
-							<Button variant="outline" size="sm" onClick={() => setProfileOpen(false)}>
-								Close
-							</Button>
-							<Button asChild size="sm">
-								<Link href="/admin/team" onClick={() => setProfileOpen(false)}>
-									Manage Team & Roles
-								</Link>
-							</Button>
+						<div className="space-y-5 p-6">
+							<DialogHeader className="sr-only">
+								<DialogTitle>User profile</DialogTitle>
+								<DialogDescription>Account details and role permissions.</DialogDescription>
+							</DialogHeader>
+							<div className="space-y-2">
+								<p className="text-sm font-semibold">What this role can do</p>
+								<div className="flex flex-wrap gap-1.5">
+									{(roleCapabilities[role] ?? roleCapabilities.Owner).map((badge) => (
+										<span
+											key={badge}
+											className="inline-flex h-7 items-center gap-1.5 rounded-md bg-ops-sunken px-2.5 text-[13px] font-medium"
+										>
+											<ShieldCheck className="size-3.5 text-ops-ok" />
+											{badge}
+										</span>
+									))}
+								</div>
+							</div>
+							<div className="flex items-center justify-between border-t border-ops-line pt-4">
+								<Button variant="outline" size="sm" onClick={() => setProfileOpen(false)}>
+									Close
+								</Button>
+								<Button asChild size="sm">
+									<Link href="/admin/team" onClick={() => setProfileOpen(false)}>
+										Manage team &amp; roles
+									</Link>
+								</Button>
+							</div>
 						</div>
-					</div>
-				</DialogContent>
-			</Dialog>
-		</div>
+					</DialogContent>
+				</Dialog>
+			</div>
+		</MotionConfig>
 	);
 }

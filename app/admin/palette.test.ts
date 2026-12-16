@@ -25,7 +25,10 @@ const css = readFileSync(`${import.meta.dir}/admin.css`, "utf8");
 const preset = readFileSync(`${import.meta.dir}/preset.css`, "utf8");
 const base = parseCssBlock(preset, ".admin-content-theme") ?? {};
 [".admin-content-theme", ".dark .admin-content-theme"].map((selector) => {
-	const palette = { ...base, ...parseCssBlock(preset, selector) };
+	// The preset maps onto the admin.css palette, so resolve against both.
+	const workspace = parseCssBlock(css, ".admin-workspace") ?? {};
+	const dark = selector.startsWith(".dark") ? (parseCssBlock(css, ".dark .admin-workspace") ?? {}) : {};
+	const palette = { ...workspace, ...dark, ...base, ...parseCssBlock(preset, selector) };
 	[
 		["foreground", "background"],
 		["card-foreground", "card"],

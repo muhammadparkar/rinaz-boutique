@@ -64,7 +64,7 @@ export function parseOperations(value: unknown): OperationsData {
 	if (!record(value) || value.version !== 1 || !matches(value.data, initial))
 		throw new Error("Saved workflow data is incompatible or damaged.");
 	const data = value.data as OperationsData;
-	if (!["USD", "GBP", "AED", "QAR", "SAR", "PKR", "EUR"].includes(data.settings.baseCurrency))
+	if (!["INR", "USD", "GBP", "AED", "QAR", "SAR", "PKR", "EUR"].includes(data.settings.baseCurrency))
 		throw new Error("Unsupported demo currency.");
 	if (
 		data.orders.some(

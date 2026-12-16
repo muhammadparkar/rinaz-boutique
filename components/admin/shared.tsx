@@ -19,28 +19,25 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/admin/ui/textarea";
 import { browserRepository } from "@/lib/admin/repository";
 import { cn } from "@/lib/utils";
+import { PageHead } from "./kestrel";
+import { HoldButton } from "./motion";
 import { useAdmin } from "./provider";
 
 export function PageHeading({
-	eyebrow,
 	title,
 	description,
 	children,
 }: {
+	/** Unused: Kestrel page heads have no eyebrow. Kept so existing callers compile. */
 	eyebrow?: string;
 	title: string;
 	description: string;
 	children?: React.ReactNode;
 }) {
 	return (
-		<div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-			<div>
-				{eyebrow && <p className="mb-2 text-xs text-muted-foreground">{eyebrow}</p>}
-				<h1 className="font-display text-2xl font-medium tracking-wide">{title}</h1>
-				<p className="mt-2 max-w-xl text-sm text-muted-foreground leading-relaxed">{description}</p>
-			</div>
-			<div className="flex flex-wrap gap-2">{children}</div>
-		</div>
+		<PageHead title={title} sub={description}>
+			{children}
+		</PageHead>
 	);
 }
 export function Field({
@@ -160,15 +157,14 @@ export function Confirm({
 						<Button variant="outline" onClick={() => setOpen(false)}>
 							Cancel
 						</Button>
-						<Button
-							variant="destructive"
-							onClick={() => {
+						<HoldButton
+							onConfirm={() => {
 								onConfirm();
 								setOpen(false);
 							}}
 						>
-							Confirm
-						</Button>
+							Hold to confirm
+						</HoldButton>
 					</DialogFooter>
 				</DialogContent>
 			</Dialog>

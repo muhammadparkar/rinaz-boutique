@@ -1,7 +1,7 @@
 import { formatMoney } from "@/lib/money";
 
 // Base currency is a store setting (still undecided by the client), so formatting reads it at call time.
-let CURRENCY = "USD";
+let CURRENCY = "INR";
 let fmt = new Intl.NumberFormat("en-US", { style: "currency", currency: CURRENCY, maximumFractionDigits: 0 });
 let fmtCompact = new Intl.NumberFormat("en-US", {
 	style: "currency",

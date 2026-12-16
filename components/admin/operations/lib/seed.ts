@@ -1,3 +1,4 @@
+import { USD_TO_INR } from "@/lib/constants";
 import type {
 	Admin,
 	Appointment,
@@ -69,6 +70,10 @@ const slugify = (s: string) =>
 		.replace(/&/g, "and")
 		.replace(/[^a-z0-9]+/g, "-")
 		.replace(/^-|-$/g, "");
+// Sample amounts were written in US dollars; the store prices in INR, so convert at the
+// brand-brief rate (same rate as lib/mock-store.ts) and keep whole rupees.
+const fx = (usd: number) => Math.round(usd * USD_TO_INR);
+
 export const unsplash = (id: string, w = 900) =>
 	`https://images.unsplash.com/${id}?w=${w}&q=80&auto=format&fit=crop`;
 
@@ -366,7 +371,8 @@ const productDefs: ProductDef[] = [
 const combos = (opts: { values: string[] }[]) =>
 	opts.reduce<string[][]>((acc, o) => acc.flatMap((a) => o.values.map((v) => [...a, v])), [[]]);
 
-export const products: Product[] = productDefs.map((d, i) => {
+export const products: Product[] = productDefs.map((def, i) => {
+	const d = { ...def, price: fx(def.price) };
 	const prefix = { abaya: "AB", jewelry: "FJ", couture: "PC" }[d.line];
 	const base = `RZ-${prefix}-${String(101 + i * 4)}`;
 	const variants: Variant[] = combos(d.options).map((opts, j) => {
@@ -395,7 +401,7 @@ export const products: Product[] = productDefs.map((d, i) => {
 						.toUpperCase(),
 				)
 				.join("-")}`,
-			price: mtm ? d.price + 250 : d.line === "jewelry" && opts[0] === '18"' ? d.price + 60 : null,
+			price: mtm ? d.price + fx(250) : d.line === "jewelry" && opts[0] === '18"' ? d.price + fx(60) : null,
 			stock,
 		};
 	});
@@ -594,10 +600,10 @@ for (let i = 0; i < ORDER_COUNT; i++) {
 			: coupon === "GOLDENHOUR"
 				? Math.round(subtotal * 0.12)
 				: coupon === "EIDGIFT"
-					? 75
+					? fx(75)
 					: 0;
 	const express = rnd() < 0.25;
-	const shipping = express ? 45 : subtotal - discount >= 400 ? 0 : 35;
+	const shipping = express ? fx(45) : subtotal - discount >= fx(400) ? 0 : fx(35);
 	const rate = vatFor(cust.country);
 	const tax = Math.round(((subtotal - discount) * rate) / (100 + rate));
 	const total = subtotal - discount + shipping;
@@ -994,7 +1000,7 @@ export const coupons: Coupon[] = [
 		code: "GOLDENHOUR",
 		type: "percent",
 		value: 12,
-		minOrder: 900,
+		minOrder: fx(900),
 		usageLimit: 150,
 		perCustomer: 1,
 		used: 118,
@@ -1008,8 +1014,8 @@ export const coupons: Coupon[] = [
 		id: "cpn_3",
 		code: "EIDGIFT",
 		type: "fixed",
-		value: 75,
-		minOrder: 700,
+		value: fx(75),
+		minOrder: fx(700),
 		usageLimit: 300,
 		perCustomer: 1,
 		used: 300,
@@ -1024,7 +1030,7 @@ export const coupons: Coupon[] = [
 		code: "BRIDE2026",
 		type: "percent",
 		value: 8,
-		minOrder: 1500,
+		minOrder: fx(1500),
 		usageLimit: 60,
 		perCustomer: 1,
 		used: 9,
@@ -1060,7 +1066,7 @@ export const discounts: Discount[] = [
 		buyQty: 0,
 		getQty: 0,
 		gift: "RINAZ velvet keepsake box",
-		minSpend: 400,
+		minSpend: fx(400),
 		appliesTo: "all",
 		targetIds: [],
 		startsAt: NOW - 300 * DAY,
@@ -1088,7 +1094,7 @@ export const discounts: Discount[] = [
 		id: "dsc_3",
 		name: "Evening Noir weekend",
 		kind: "amount_off",
-		value: 60,
+		value: fx(60),
 		buyQty: 0,
 		getQty: 0,
 		gift: "",

@@ -34,7 +34,7 @@ const tabs = [
 	["activity", "Activity log"],
 ] as const;
 type TabKey = (typeof tabs)[number][0];
-const CURRENCIES = ["USD", "GBP", "AED", "QAR", "SAR", "PKR", "EUR"];
+const CURRENCIES = ["INR", "USD", "GBP", "AED", "QAR", "SAR", "PKR", "EUR"];
 
 function useDraft<K extends keyof StoreSettings>(key: K) {
 	const value = useStore((s) => s.settings[key]);

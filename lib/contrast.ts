@@ -23,10 +23,11 @@ const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
  * the first inner brace.
  */
 export const parseCssBlock = (css: string, selector: string) => {
-	// Match the selector only where it opens a rule: `.dark` also appears inside
+	// Match the selector only where it opens a rule (alone or first in a list): `.dark` also appears inside
 	// `@custom-variant dark (&:is(.dark *))`, which is not a block.
 	const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-	const header = css.match(new RegExp(`(?:^|[};])\\s*${escaped}\\s*\\{`, "m"));
+	// The selector may also lead a list (`.a,\n.b {`).
+	const header = css.match(new RegExp(`(?:^|[};])\\s*${escaped}\\s*(?:,[^{}]*)?\\{`, "m"));
 	if (header?.index === undefined) return null;
 
 	const rest = css.slice(header.index + header[0].length - 1);

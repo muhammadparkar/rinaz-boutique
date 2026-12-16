@@ -4,11 +4,12 @@ import { ArrowRight, BarChart3, ChevronDown } from "@/components/admin/preset-ic
 import { Badge } from "@/components/admin/ui/badge";
 import { Button } from "@/components/admin/ui/button";
 import { canEdit } from "@/lib/admin/model";
+import { CURRENCY, LOCALE } from "@/lib/constants";
 import { formatMoney } from "@/lib/money";
 import { useAdmin } from "./provider";
 import { AdminImage, PageHeading } from "./shared";
 
-const money = (amount: string | number) => formatMoney({ amount, currency: "USD", locale: "en-US" });
+const money = (amount: string | number) => formatMoney({ amount, currency: CURRENCY, locale: LOCALE });
 const sales = [124000, 168000, 146000, 232000, 197000, 281000, 354000];
 export function Dashboard() {
 	const { state, role } = useAdmin();
@@ -125,7 +126,7 @@ export function Dashboard() {
 						{ label: "Revenue this month", value: money(2846500), note: "+12.8% vs. sample prior month" },
 						{ label: "Orders this month", value: "38", note: "6 awaiting fulfillment · sample" },
 						{ label: "Successful payments", value: "35 / 38", note: "2 pending · 1 failed · sample" },
-						{ label: "Average order value", value: money(74908), note: "USD · sample orders" },
+						{ label: "Average order value", value: money(74908), note: "INR · sample orders" },
 					].map((metric, index) => (
 						<div key={metric.label} className={`py-6 px-4 sm:px-6 ${index ? "border-l" : ""}`}>
 							<p className="text-xs text-muted-foreground">{metric.label}</p>
@@ -138,7 +139,7 @@ export function Dashboard() {
 					<div className="flex justify-between gap-3">
 						<div>
 							<h2 className="text-xl">Daily revenue</h2>
-							<p className="mt-1 text-xs text-muted-foreground">Sample daily revenue · USD</p>
+							<p className="mt-1 text-xs text-muted-foreground">Sample daily revenue · INR</p>
 						</div>
 						<Badge variant="secondary">7 days</Badge>
 					</div>

@@ -14,21 +14,14 @@ import {
 	Star,
 	Users,
 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
-import { Button } from "@/components/admin/ui/button";
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogHeader,
-	DialogTitle,
-} from "@/components/admin/ui/dialog";
-import { Input } from "@/components/admin/ui/input";
+import { useEffect, useId, useState } from "react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/admin/ui/tooltip";
 import { canEdit } from "@/lib/admin/model";
 import { cn } from "@/lib/utils";
+import { EASE, SMOOTH } from "./kestrel";
 import { useAdmin } from "./provider";
 
 export const adminGroups = [
@@ -85,7 +78,7 @@ export const adminGroups = [
 		area: "cms",
 		children: [
 			{ name: "Homepage", href: "/admin/cms" },
-			{ name: "Hero slides", href: "/admin/cms?section=Hero%20slides" },
+			{ name: "Hero", href: "/admin/cms?section=Hero" },
 			{ name: "Navigation & footer", href: "/admin/cms?section=Navigation%20%26%20footer" },
 			{ name: "Pages & SEO", href: "/admin/cms?section=Pages%20%26%20SEO" },
 			{ name: "FAQs", href: "/admin/cms?section=FAQs" },
@@ -121,10 +114,27 @@ export const adminGroups = [
 	},
 ] as const;
 
+/** Navigation groups this staff role can open, in menu order. */
+export function useVisibleGroups() {
+	const { role } = useAdmin();
+	return [
+		...adminGroups.filter(
+			(g) =>
+				(!("workflow" in g) || role === "Owner" || role === "Operations") &&
+				(!("area" in g) || canEdit(role, g.area)),
+		),
+		...(canEdit(role, "media") && !canEdit(role, "catalog")
+			? [{ name: "Media", icon: Images, href: "/admin/media" } as const]
+			: []),
+	];
+}
+
+// Kestrel-style navigation: a soft accent pill glides to the current page, groups open
+// into an indented list on a thin rail.
 export function AdminNavigation({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
 	const path = usePathname();
 	const params = useSearchParams();
-	const { role } = useAdmin();
+	const uid = useId();
 	const [open, setOpen] = useState<Record<string, boolean>>({});
 
 	const active = (href: string) => {
@@ -132,146 +142,150 @@ export function AdminNavigation({ collapsed, onNavigate }: { collapsed: boolean;
 		return path === pathname && new URLSearchParams(query).toString() === params.toString();
 	};
 
-	const visibleGroups = adminGroups.filter(
-		(g) =>
-			(!("workflow" in g) || role === "Owner" || role === "Operations") &&
-			(!("area" in g) || canEdit(role, g.area)),
+	const visibleGroups = useVisibleGroups();
+	const pill = (radius: string) => (
+		<motion.span
+			layoutId={`${uid}-pill`}
+			className={cn("absolute inset-0 bg-ks-soft2", radius)}
+			transition={SMOOTH}
+		/>
 	);
 
 	return (
 		<TooltipProvider delayDuration={150}>
-			<nav aria-label="Admin navigation" className="flex flex-col gap-1">
-				{visibleGroups.map((group) => {
-					const children = "children" in group ? group.children : undefined;
-					const here = children
-						? children.some((c) => c.href.split("?")[0] === path)
-						: active("href" in group ? group.href : "");
-					const expanded = open[group.name] ?? here;
-
-					const itemButtonCls = cn(
-						"group relative flex w-full items-center gap-2.5 rounded-md text-xs font-medium transition-colors select-none focus-visible:outline-2 focus-visible:outline-ops-gold",
-						collapsed ? "h-9 w-9 justify-center p-0 mx-auto" : "h-8.5 px-2.5",
-						here
-							? "bg-ops-rail-2 text-ops-rail-ink font-semibold shadow-2xs"
-							: "text-ops-rail-muted hover:bg-ops-rail-2/70 hover:text-ops-rail-ink",
-					);
-
-					if (collapsed) {
-						return (
-							<div key={group.name} className="flex justify-center">
-								<Tooltip>
-									<TooltipTrigger asChild>
-										<Link
-											href={children ? children[0].href : "href" in group ? group.href : "/admin"}
-											onClick={onNavigate}
-											className={itemButtonCls}
-											aria-current={here ? "page" : undefined}
-										>
-											<group.icon className="size-4 shrink-0" />
-											<span className="sr-only">{group.name}</span>
-										</Link>
-									</TooltipTrigger>
-									<TooltipContent side="right" sideOffset={10} className="font-medium">
-										{group.name}
-									</TooltipContent>
-								</Tooltip>
-							</div>
+			<nav aria-label="Admin navigation">
+				<ul className="flex flex-col gap-0.5">
+					{visibleGroups.map((group) => {
+						const children = "children" in group ? group.children : undefined;
+						const here = children
+							? children.some((c) => c.href.split("?")[0] === path)
+							: active("href" in group ? group.href : "");
+						const expanded = !collapsed && (open[group.name] ?? here);
+						const childOn = children?.some((c) => active(c.href)) ?? false;
+						// The pill sits on the group row unless one of its open children holds it.
+						const groupPill = here && (!expanded || !childOn);
+						const rowCls = cn(
+							"group relative flex h-10 w-full items-center gap-3 rounded-[14px] text-left text-[15px] font-medium transition-colors select-none",
+							collapsed ? "justify-center px-0" : "px-3",
+							groupPill
+								? "font-semibold text-ks-brand-ink"
+								: here
+									? "text-ops-ink"
+									: "text-ops-rail-muted hover:bg-ops-rail-2 hover:text-ops-ink",
 						);
-					}
+						const icon = (
+							<group.icon
+								size={18}
+								strokeWidth={1.7}
+								className={cn(
+									"relative flex-none transition-transform duration-300 group-hover:-translate-y-px",
+									groupPill && "text-ks-brand",
+								)}
+								aria-hidden
+							/>
+						);
+						const href = children ? children[0].href : "href" in group ? group.href : "/admin";
 
-					return (
-						<div key={group.name} className="flex flex-col">
-							{children ? (
-								<button
-									type="button"
-									className={itemButtonCls}
-									aria-expanded={expanded}
-									onClick={() => setOpen({ ...open, [group.name]: !expanded })}
-								>
-									<group.icon className="size-4 shrink-0 transition-colors" />
-									<span className="flex-1 text-left truncate">{group.name}</span>
-									<ChevronDown
-										className={cn(
-											"size-3.5 shrink-0 text-ops-rail-muted transition-transform duration-200 motion-reduce:transition-none group-hover:text-ops-rail-ink",
-											!expanded && "-rotate-90",
-										)}
-									/>
-								</button>
-							) : (
-								<Link
-									href={"href" in group ? group.href : "/admin"}
-									onClick={onNavigate}
-									className={itemButtonCls}
-									aria-current={here ? "page" : undefined}
-								>
-									<group.icon className="size-4 shrink-0 transition-colors" />
-									<span className="flex-1 text-left truncate">{group.name}</span>
-								</Link>
-							)}
-
-							{children && expanded && (
-								<div className="relative my-1 ml-4.5 flex flex-col gap-0.5 border-l border-ops-rail-line/60 pl-2">
-									{children.map((child) => {
-										const isCurrent = active(child.href);
-										return (
+						if (collapsed) {
+							return (
+								<li key={group.name}>
+									<Tooltip>
+										<TooltipTrigger asChild>
 											<Link
-												key={child.href}
-												href={child.href}
+												href={href}
 												onClick={onNavigate}
-												aria-current={isCurrent ? "page" : undefined}
-												className={cn(
-													"group relative flex h-7 items-center rounded-md px-2 text-xs transition-colors",
-													isCurrent
-														? "bg-ops-rail-2 font-medium text-ops-rail-ink before:absolute before:-left-[9px] before:top-1.5 before:bottom-1.5 before:w-0.5 before:rounded-full before:bg-ops-gold"
-														: "text-ops-rail-muted hover:bg-ops-rail-2/50 hover:text-ops-rail-ink",
-												)}
+												className={rowCls}
+												aria-current={here ? "page" : undefined}
 											>
-												<span className="truncate">{child.name}</span>
+												{here && pill("rounded-[14px]")}
+												{icon}
+												<span className="sr-only">{group.name}</span>
 											</Link>
-										);
-									})}
-								</div>
-							)}
-						</div>
-					);
-				})}
+										</TooltipTrigger>
+										<TooltipContent side="right" sideOffset={10} className="font-medium">
+											{group.name}
+										</TooltipContent>
+									</Tooltip>
+								</li>
+							);
+						}
 
-				{canEdit(role, "media") &&
-					!canEdit(role, "catalog") &&
-					(collapsed ? (
-						<div className="flex justify-center">
-							<Tooltip>
-								<TooltipTrigger asChild>
-									<Link
-										href="/admin/media"
-										onClick={onNavigate}
-										className={cn(
-											"group flex h-9 w-9 items-center justify-center rounded-md text-ops-rail-muted hover:bg-ops-rail-2/70 hover:text-ops-rail-ink transition-colors focus-visible:outline-2 focus-visible:outline-ops-gold",
-											path === "/admin/media" && "bg-ops-rail-2 text-ops-rail-ink",
-										)}
+						return (
+							<li key={group.name}>
+								{children ? (
+									<button
+										type="button"
+										className={rowCls}
+										aria-expanded={expanded}
+										onClick={() => setOpen({ ...open, [group.name]: !expanded })}
 									>
-										<Images className="size-4 shrink-0" />
-										<span className="sr-only">Media</span>
+										{groupPill && pill("rounded-[14px]")}
+										{icon}
+										<span className="relative flex-1 truncate">{group.name}</span>
+										<ChevronDown
+											size={15}
+											className={cn(
+												"relative flex-none text-ops-faint transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+												!expanded && "-rotate-90",
+											)}
+											aria-hidden
+										/>
+									</button>
+								) : (
+									<Link
+										href={href}
+										onClick={onNavigate}
+										className={rowCls}
+										aria-current={here ? "page" : undefined}
+									>
+										{groupPill && pill("rounded-[14px]")}
+										{icon}
+										<span className="relative flex-1 truncate">{group.name}</span>
 									</Link>
-								</TooltipTrigger>
-								<TooltipContent side="right" sideOffset={10} className="font-medium">
-									Media
-								</TooltipContent>
-							</Tooltip>
-						</div>
-					) : (
-						<Link
-							href="/admin/media"
-							onClick={onNavigate}
-							className={cn(
-								"group flex h-8.5 w-full items-center gap-2.5 rounded-md px-2.5 text-xs font-medium text-ops-rail-muted hover:bg-ops-rail-2/70 hover:text-ops-rail-ink transition-colors focus-visible:outline-2 focus-visible:outline-ops-gold",
-								path === "/admin/media" && "bg-ops-rail-2 text-ops-rail-ink font-semibold",
-							)}
-						>
-							<Images className="size-4 shrink-0" />
-							<span className="flex-1 text-left truncate">Media</span>
-						</Link>
-					))}
+								)}
+
+								<AnimatePresence initial={false}>
+									{children && expanded && (
+										<motion.ul
+											aria-label={group.name}
+											className="flex flex-col gap-0.5 overflow-hidden"
+											initial={{ height: 0, opacity: 0 }}
+											animate={{ height: "auto", opacity: 1 }}
+											exit={{ height: 0, opacity: 0 }}
+											transition={{ duration: 0.32, ease: EASE }}
+										>
+											{children.map((child, index) => {
+												const isCurrent = active(child.href);
+												return (
+													<li key={child.href} className={index === 0 ? "pt-0.5" : undefined}>
+														<Link
+															href={child.href}
+															onClick={onNavigate}
+															aria-current={isCurrent ? "page" : undefined}
+															className={cn(
+																"relative flex h-9 w-full items-center rounded-[12px] pl-[42px] pr-3 text-sm transition-colors",
+																isCurrent
+																	? "font-semibold text-ks-brand-ink"
+																	: "font-medium text-ops-rail-muted hover:bg-ops-rail-2 hover:text-ops-ink",
+															)}
+														>
+															{isCurrent && pill("rounded-[12px]")}
+															<span
+																aria-hidden
+																className="absolute top-[-2px] bottom-[-2px] left-[21px] w-px bg-ops-line-strong"
+															/>
+															<span className="relative truncate">{child.name}</span>
+														</Link>
+													</li>
+												);
+											})}
+										</motion.ul>
+									)}
+								</AnimatePresence>
+							</li>
+						);
+					})}
+				</ul>
 			</nav>
 		</TooltipProvider>
 	);
@@ -313,58 +327,74 @@ export function AdminSearch() {
 	]
 		.filter((p) => p.label.toLowerCase().includes(query.toLowerCase()))
 		.slice(0, 15);
+	const close = () => {
+		setOpen(false);
+		setQuery("");
+	};
+	// Search expand: the icon widens into a field in place; results drop below it.
 	return (
-		<>
-			<Button
-				variant="outline"
-				size="default"
-				onClick={() => {
-					setQuery("");
-					setOpen(true);
-				}}
-				className="h-7 w-auto min-w-7 justify-start gap-2 rounded-md border-input bg-input/20 px-2 text-xs font-normal text-muted-foreground hover:bg-input/40 hover:text-foreground sm:w-56"
+		<search
+			className="relative"
+			onBlur={(event) => {
+				if (!event.currentTarget.contains(event.relatedTarget as Node | null)) close();
+			}}
+		>
+			<motion.div
+				initial={false}
+				animate={{ width: open ? 300 : 36 }}
+				transition={{ type: "spring", bounce: 0, duration: 0.4 }}
+				className={cn(
+					"flex h-9 items-center overflow-hidden rounded-full border bg-ops-surface",
+					open ? "border-ks-brand shadow-[0_0_0_3px_var(--ks-soft2)]" : "border-ops-line",
+				)}
 			>
-				<Search className="size-3.5 shrink-0" />
-				<span className="hidden sm:inline">Search workspace</span>
-				<kbd className="pointer-events-none ml-auto hidden h-4 select-none items-center gap-0.5 rounded border border-border/70 bg-muted px-1 font-mono text-[9px] font-medium text-muted-foreground sm:inline-flex">
-					⌘K
-				</kbd>
-				<span className="sr-only">Search admin</span>
-			</Button>
-			<Dialog open={open} onOpenChange={setOpen}>
-				<DialogContent className="admin-content-theme max-w-lg rounded-xl">
-					<DialogHeader>
-						<DialogTitle>Search workspace</DialogTitle>
-						<DialogDescription>Find admin pages and catalog products.</DialogDescription>
-					</DialogHeader>
-					<div className="relative">
-						<Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-						<Input
-							autoFocus
-							aria-label="Search admin pages and products"
-							placeholder="Search pages or products…"
-							value={query}
-							onChange={(event) => setQuery(event.target.value)}
-							className="h-8 pl-8 text-xs"
-						/>
-					</div>
-					<div className="max-h-80 space-y-0.5 overflow-y-auto">
+				<button
+					type="button"
+					aria-label="Search pages and products (⌘K)"
+					aria-expanded={open}
+					onClick={() => setOpen(true)}
+					className="grid size-9 flex-none place-items-center text-ops-muted transition-colors hover:text-ops-ink"
+				>
+					<Search className="size-4" />
+				</button>
+				{open && (
+					<input
+						// biome-ignore lint/a11y/noAutofocus: the field appears because the person asked to search
+						autoFocus
+						aria-label="Search admin pages and products"
+						placeholder="Search pages or products…"
+						value={query}
+						onChange={(event) => setQuery(event.target.value)}
+						onKeyDown={(event) => event.key === "Escape" && close()}
+						className="h-full min-w-0 flex-1 bg-transparent pr-3 text-sm outline-none placeholder:text-ops-faint"
+					/>
+				)}
+			</motion.div>
+			<AnimatePresence>
+				{open && (
+					<motion.div
+						initial={{ opacity: 0, y: -4, scale: 0.97 }}
+						animate={{ opacity: 1, y: 0, scale: 1 }}
+						exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.12 } }}
+						transition={{ duration: 0.24, ease: EASE }}
+						className="absolute top-[calc(100%+6px)] right-0 z-50 max-h-80 w-[300px] origin-top-right overflow-y-auto rounded-[14px] border border-ops-line bg-ops-surface p-1.5 shadow-ops-float"
+					>
 						{results.map((result) => (
 							<Link
 								key={`${result.href}-${result.label}`}
 								href={result.href}
-								onClick={() => setOpen(false)}
-								className="block rounded-md px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+								onClick={close}
+								className="block rounded-[9px] px-2.5 py-2 text-sm font-medium text-ops-ink transition-colors hover:bg-ops-sunken focus-visible:bg-ops-sunken"
 							>
 								{result.label}
 							</Link>
 						))}
 						{!results.length && (
-							<p className="py-6 text-center text-xs text-muted-foreground">No matching pages or products.</p>
+							<p className="py-6 text-center text-sm text-ops-muted">No matching pages or products.</p>
 						)}
-					</div>
-				</DialogContent>
-			</Dialog>
-		</>
+					</motion.div>
+				)}
+			</AnimatePresence>
+		</search>
 	);
 }

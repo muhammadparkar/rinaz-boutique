@@ -3,6 +3,7 @@
 import { Heart, X } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState, useSyncExternalStore } from "react";
+import { LiquidHeart } from "@/components/liquid-heart";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { StoreMedia } from "@/lib/store-media";
@@ -56,7 +57,7 @@ export function WishlistToggle({ product, className = "" }: { product: SavedProd
 				aria-pressed={saved}
 				onClick={() => toggle(product)}
 			>
-				<Heart className="size-6" strokeWidth={1.25} fill={saved ? "currentColor" : "none"} />
+				<LiquidHeart filled={saved} />
 			</Button>
 			{error && (
 				<p role="alert" className="max-w-56 bg-background p-2 text-xs text-destructive">

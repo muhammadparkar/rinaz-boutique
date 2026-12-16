@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
+import { PageHead } from "@/components/admin/kestrel";
 import { TeamForm } from "@/components/admin/team-form";
 import { getDb } from "@/lib/db";
 import { staffRoles, users } from "@/lib/db/schema";
@@ -13,13 +14,8 @@ export default async function Page() {
 		.from(staffRoles)
 		.innerJoin(users, eq(users.id, staffRoles.userId));
 	return (
-		<main className="mx-auto max-w-3xl space-y-8 p-6">
-			<div>
-				<h1 className="text-2xl font-semibold">Team access</h1>
-				<p className="mt-2 text-sm text-muted-foreground">
-					Staff must create an account first. Only owner can assign roles.
-				</p>
-			</div>
+		<div className="mx-auto max-w-3xl space-y-8">
+			<PageHead title="Team access" sub="Staff must create an account first. Only owner can assign roles." />
 			<TeamForm />
 			<ul className="divide-y rounded-lg border">
 				{staff.map((member) => (
@@ -31,6 +27,6 @@ export default async function Page() {
 					</li>
 				))}
 			</ul>
-		</main>
+		</div>
 	);
 }

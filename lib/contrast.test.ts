@@ -107,3 +107,8 @@ test("parseCssBlock brace-matches the block instead of stopping at the first `}`
 	expect(parseCssBlock(css, ".dark")?.background).toBe("oklch(0.145 0 0)");
 	expect(parseCssBlock(css, ".missing")).toBeNull();
 });
+
+test("parseCssBlock finds a selector that leads a selector list", () => {
+	const css = ".a,\nbody:has(.a) {\n  --x: #fff;\n}";
+	expect(parseCssBlock(css, ".a")).toEqual({ x: "#fff" });
+});

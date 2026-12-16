@@ -20,13 +20,14 @@ import { FooterContent } from "@/components/storefront-footer";
 import { StorefrontHeader } from "@/components/storefront-header";
 import { isSnapshot, type Product, type Section, type Snapshot } from "@/lib/admin/model";
 import type { APIProductsBrowseResult } from "@/lib/commerce-types";
+import { CURRENCY, LOCALE } from "@/lib/constants";
 import { formatMoney } from "@/lib/money";
 import { heroSections, storefrontHome } from "@/lib/storefront-home";
 import { PreviewSectionEditor } from "./preview-section-editor";
 import { useAdmin } from "./provider";
 import { AdminImage, SelectField } from "./shared";
 
-const money = (amount: string) => formatMoney({ amount, currency: "USD", locale: "en-US" });
+const money = (amount: string) => formatMoney({ amount, currency: CURRENCY, locale: LOCALE });
 function PreviewProduct({ product, navigate }: { product: Product; navigate: (path: string) => void }) {
 	return (
 		<button type="button" className="group text-left" onClick={() => navigate(`/product/${product.slug}`)}>

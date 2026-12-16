@@ -10,6 +10,7 @@ import {
 	WarningCircle,
 	X,
 } from "@phosphor-icons/react";
+import { motion } from "motion/react";
 import {
 	type ButtonHTMLAttributes,
 	type ChangeEvent,
@@ -20,7 +21,10 @@ import {
 	type ReactNode,
 	type SelectHTMLAttributes,
 	type TextareaHTMLAttributes,
+	useId,
 } from "react";
+import { Land } from "@/components/admin/kestrel";
+import { HoldButton } from "@/components/admin/motion";
 import { Link } from "@/components/admin/operations/router";
 import { AdminImage } from "@/components/admin/shared";
 import { Badge as ShadBadge } from "@/components/admin/ui/badge";
@@ -292,8 +296,9 @@ export function StageTape({
 
 /* ---------------- Form controls ---------------- */
 
+// One spec for every form control in the admin: 40px, 9px corners, white, accent focus ring.
 const controlCls =
-	"rounded-md border border-ops-line-strong bg-ops-surface px-2.5 text-[13px] text-ops-ink placeholder:text-ops-faint transition-colors hover:border-ops-faint focus:border-ops-ink focus:outline-none focus:shadow-[0_0_0_2px_var(--ops-gold-soft)] disabled:bg-ops-sunken disabled:text-ops-muted aria-[invalid=true]:border-ops-bad";
+	"rounded-[9px] border border-ops-line-strong bg-ops-surface px-3 text-sm text-ops-ink placeholder:text-ops-faint transition-[border-color,box-shadow] duration-200 hover:border-ops-faint focus:border-ks-brand focus:outline-none focus:shadow-[0_0_0_3px_var(--ks-soft2)] disabled:bg-ops-sunken disabled:text-ops-muted aria-[invalid=true]:border-ops-bad";
 
 export function Field({
 	label,
@@ -338,23 +343,23 @@ export const Input = forwardRef<
 		return (
 			<div
 				className={cx(
-					"flex h-7 w-full min-w-0 items-stretch overflow-hidden rounded-md border border-input bg-input/20 transition-colors focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30 dark:bg-input/30 max-sm:h-8",
+					"flex h-10 w-full min-w-0 items-stretch overflow-hidden rounded-[9px] border border-ops-line-strong bg-ops-surface transition-[border-color,box-shadow] duration-200 focus-within:border-ks-brand focus-within:shadow-[0_0_0_3px_var(--ks-soft2)]",
 					className,
 				)}
 			>
 				{prefix && (
-					<span className="grid shrink-0 place-items-center border-r border-input bg-muted/50 px-2.5 text-xs text-muted-foreground select-none">
+					<span className="grid shrink-0 place-items-center border-r border-ops-line bg-ops-sunken px-3 text-sm text-ops-muted select-none">
 						{prefix}
 					</span>
 				)}
 				<input
 					ref={ref}
 					type={type}
-					className="h-full min-w-0 flex-1 border-0 border-none bg-transparent px-2.5 py-0.5 text-sm text-foreground placeholder:text-muted-foreground shadow-none outline-none ring-0 rounded-none focus:outline-none focus:ring-0 focus-visible:ring-0 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 md:text-xs/relaxed"
+					className="h-full min-w-0 flex-1 rounded-none border-0 bg-transparent px-3 text-sm text-ops-ink shadow-none outline-none placeholder:text-ops-faint focus:shadow-none focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
 					{...rest}
 				/>
 				{suffix && (
-					<span className="grid shrink-0 place-items-center border-l border-input bg-muted/50 px-2.5 text-xs text-muted-foreground select-none">
+					<span className="grid shrink-0 place-items-center border-l border-ops-line bg-ops-sunken px-3 text-sm text-ops-muted select-none">
 						{suffix}
 					</span>
 				)}
@@ -464,7 +469,7 @@ export function SearchInput({
 		<div className={cx("relative", className)}>
 			<MagnifyingGlass
 				size={15}
-				className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-ops-faint"
+				className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ops-faint"
 			/>
 			<input
 				type="search"
@@ -472,7 +477,7 @@ export function SearchInput({
 				value={value}
 				onChange={(e) => onChange(e.target.value)}
 				placeholder={placeholder}
-				className={cx(controlCls, "h-7 w-full pl-8 max-sm:h-8 [&::-webkit-search-cancel-button]:hidden")}
+				className={cx(controlCls, "h-10 w-full pl-9 [&::-webkit-search-cancel-button]:hidden")}
 			/>
 			{value && (
 				<button
@@ -504,24 +509,26 @@ export function PageHeader({
 	meta?: ReactNode;
 }) {
 	return (
-		<header className="mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+		<Land as="div" className="mb-6 flex flex-col gap-4 px-1 pt-2 md:flex-row md:items-end md:justify-between">
 			<div className="min-w-0">
 				{back && (
 					<Link
 						to={back.to}
-						className="mb-2 inline-flex items-center gap-1 text-[12.5px] text-ops-muted hover:text-ops-ink"
+						className="mb-2 inline-flex items-center gap-1 text-[13px] text-ops-muted hover:text-ops-ink"
 					>
 						<ArrowLeft size={13} /> {back.label}
 					</Link>
 				)}
-				<div className="flex flex-wrap items-center gap-3">
-					<h1 className="ops-display text-[25px] leading-tight text-ops-ink max-sm:text-[22px]">{title}</h1>
+				<div className="flex flex-wrap items-center gap-3.5">
+					<h1 className="text-[1.65rem] leading-tight font-semibold tracking-[-0.02em] text-ops-ink sm:text-[2rem]">
+						{title}
+					</h1>
 					{meta}
 				</div>
-				{description && <p className="mt-1.5 max-w-[68ch] text-[13.5px] text-ops-muted">{description}</p>}
+				{description && <p className="mt-1 max-w-[60ch] text-ops-muted">{description}</p>}
 			</div>
 			{actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
-		</header>
+		</Land>
 	);
 }
 
@@ -558,6 +565,7 @@ export function Panel({
 	);
 }
 
+/** Filter tabs: a soft accent pill glides and resizes to the tapped tab. */
 export function Tabs<T extends string>({
 	value,
 	onChange,
@@ -569,12 +577,13 @@ export function Tabs<T extends string>({
 	items: { value: T; label: string; count?: number }[];
 	className?: string;
 }) {
+	const uid = useId();
 	return (
 		<div
 			role="tablist"
 			aria-label="Filter"
 			className={cx(
-				"flex items-center gap-1.5 overflow-x-auto py-2.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+				"flex items-center gap-1 overflow-x-auto py-2.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
 				className,
 			)}
 		>
@@ -589,20 +598,23 @@ export function Tabs<T extends string>({
 						tabIndex={active ? 0 : -1}
 						onClick={() => onChange(item.value)}
 						className={cx(
-							"group inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:ring-2 focus-visible:ring-ring/50",
-							active
-								? "border border-border bg-secondary text-foreground font-semibold shadow-xs"
-								: "border border-transparent text-muted-foreground hover:bg-secondary/60 hover:text-foreground",
+							"group relative inline-flex h-8 items-center gap-2 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors duration-200 outline-none select-none",
+							active ? "text-ks-brand-ink" : "text-ops-muted hover:text-ops-ink",
 						)}
 					>
-						<span>{item.label}</span>
+						{active && (
+							<motion.span
+								layoutId={`${uid}-tab`}
+								className="absolute inset-0 rounded-full bg-ks-soft2"
+								transition={{ type: "spring", bounce: 0, duration: 0.45 }}
+							/>
+						)}
+						<span className="relative">{item.label}</span>
 						{item.count !== undefined && (
 							<span
 								className={cx(
-									"inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1.5 text-[10.5px] font-medium leading-none tabular-nums transition-colors",
-									active
-										? "bg-foreground/15 text-foreground font-semibold"
-										: "bg-muted-foreground/15 text-muted-foreground group-hover:bg-muted-foreground/25 group-hover:text-foreground",
+									"relative inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] leading-none font-semibold tabular-nums transition-colors",
+									active ? "bg-ops-surface/70 text-ks-brand-ink" : "bg-ops-sunken text-ops-muted",
 								)}
 							>
 								{item.count}
@@ -615,6 +627,7 @@ export function Tabs<T extends string>({
 	);
 }
 
+/** Kestrel segmented control: a white pill glides to the chosen option. */
 export function Segmented<T extends string>({
 	value,
 	onChange,
@@ -626,11 +639,9 @@ export function Segmented<T extends string>({
 	items: { value: T; label: string }[];
 	label?: string;
 }) {
+	const uid = useId();
 	return (
-		<div
-			title={label}
-			className="inline-flex h-8 items-center rounded-lg border border-border bg-muted/40 p-0.5 text-muted-foreground"
-		>
+		<div title={label} className="relative isolate inline-flex rounded-full bg-ops-sunken p-[3px]">
 			{items.map((item) => {
 				const active = item.value === value;
 				return (
@@ -640,10 +651,17 @@ export function Segmented<T extends string>({
 						aria-pressed={active}
 						onClick={() => onChange(item.value)}
 						className={cx(
-							"inline-flex h-7 items-center justify-center rounded-md px-2.5 text-xs font-medium transition-all outline-none focus-visible:ring-1 focus-visible:ring-ring/50",
-							active ? "bg-background text-foreground shadow-xs font-semibold" : "hover:text-foreground",
+							"relative inline-flex h-8 items-center justify-center rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors duration-200 outline-none",
+							active ? "text-ks-brand-ink" : "text-ops-muted hover:text-ops-ink",
 						)}
 					>
+						{active && (
+							<motion.span
+								layoutId={`${uid}-seg`}
+								className="absolute inset-0 -z-10 rounded-full bg-ops-surface shadow-[0_1px_3px_rgba(16,24,39,.12)]"
+								transition={{ type: "spring", bounce: 0, duration: 0.45 }}
+							/>
+						)}
 						{item.label}
 					</button>
 				);
@@ -907,15 +925,26 @@ export function Confirm({
 			footer={
 				<>
 					<Button onClick={onClose}>Keep as is</Button>
-					<Button
-						variant={danger ? "danger" : "primary"}
-						onClick={() => {
-							onConfirm();
-							onClose();
-						}}
-					>
-						{confirmLabel}
-					</Button>
+					{danger ? (
+						<HoldButton
+							onConfirm={() => {
+								onConfirm();
+								onClose();
+							}}
+						>
+							Hold to {confirmLabel.toLowerCase()}
+						</HoldButton>
+					) : (
+						<Button
+							variant="primary"
+							onClick={() => {
+								onConfirm();
+								onClose();
+							}}
+						>
+							{confirmLabel}
+						</Button>
+					)}
 				</>
 			}
 		>
@@ -929,7 +958,7 @@ export function Toasts() {
 	const dismiss = useStore((s) => s.dismissToast);
 	return (
 		<div
-			className="pointer-events-none fixed inset-x-3 bottom-20 z-[60] flex flex-col items-end gap-2 lg:inset-x-auto lg:bottom-4 lg:right-4"
+			className="pointer-events-none fixed inset-x-3 bottom-[84px] z-[60] flex flex-col items-center gap-2 lg:bottom-6"
 			aria-live="polite"
 		>
 			{toasts.map((t) => {
@@ -937,19 +966,15 @@ export function Toasts() {
 				return (
 					<div
 						key={t.id}
-						className="ops-anim-rise pointer-events-auto flex w-full max-w-sm items-center gap-2.5 rounded-lg bg-ops-rail px-3.5 py-2.5 text-[13px] text-ops-rail-ink shadow-ops-float"
+						className="ops-anim-rise pointer-events-auto flex max-w-full items-center gap-3 rounded-full bg-ops-ink py-2.5 pr-3 pl-4 text-sm font-medium text-ops-bg shadow-ops-float"
 					>
-						<I
-							size={17}
-							weight="fill"
-							className={t.tone === "bad" ? "text-[#ef8a80]" : "text-ops-rail-ink"}
-						/>
+						<I size={17} weight="fill" className={t.tone === "bad" ? "text-[#ef8a80]" : "text-ops-bg"} />
 						<span className="flex-1">{t.text}</span>
 						<button
 							type="button"
 							aria-label="Dismiss"
 							onClick={() => dismiss(t.id)}
-							className="text-ops-rail-muted hover:text-ops-rail-ink"
+							className="opacity-70 hover:opacity-100"
 						>
 							<X size={13} />
 						</button>

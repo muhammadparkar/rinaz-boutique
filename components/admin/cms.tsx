@@ -34,6 +34,8 @@ import { saveWebsiteVersion } from "@/lib/admin/repository";
 import { applyEditorMessage, contentHistory, type EditorMessage } from "@/lib/admin/visual-editor";
 import { HeroPanelsEditor } from "./hero-panels-editor";
 import { LiveDraftPreview } from "./live-draft-preview";
+import { ActionButton, HoldButton } from "./motion";
+import { Tabs } from "./operations/components/ui";
 import { useAdmin } from "./provider";
 import { Field, PageHeading, SelectField } from "./shared";
 
@@ -141,13 +143,13 @@ export function Cms() {
 	const publish = () => {
 		if (dirty) {
 			toast.error("Save your draft before publishing.");
-			return;
+			return false;
 		}
 		const published =
 			role === "Owner"
 				? structuredClone(state.draft)
 				: { ...state.published, content: structuredClone(state.draft.content) };
-		commit(
+		return commit(
 			{ ...state, published, publishedAt: new Date().toISOString() },
 			role === "Owner" ? "Storefront published" : "Website content published",
 			"cms",
@@ -250,16 +252,10 @@ export function Cms() {
 					</Button>
 				)}
 
-				<Button
-					variant="outline"
-					size="default"
-					onClick={saved}
-					disabled={!editable}
-					className="h-8 gap-1.5 px-2.5 text-xs"
-				>
-					<Save className="size-3.5" />
-					<span>Save draft</span>
-				</Button>
+				<ActionButton variant="outline" onAction={saved} disabled={!editable}>
+					<Save className="size-4" />
+					Save draft
+				</ActionButton>
 
 				<Button asChild variant="outline" size="default" className="h-8 gap-1.5 px-2.5 text-xs">
 					<Link href="/admin/preview">
@@ -268,15 +264,10 @@ export function Cms() {
 					</Link>
 				</Button>
 
-				<Button
-					size="default"
-					onClick={publish}
-					disabled={dirty || !editable}
-					className="h-8 gap-1.5 px-3 text-xs"
-				>
-					<Check className="size-3.5" />
-					<span>Publish website</span>
-				</Button>
+				<ActionButton onAction={publish} disabled={dirty || !editable}>
+					<Check className="size-4" />
+					Publish website
+				</ActionButton>
 			</PageHeading>
 
 			{/* Publication Status Card */}
@@ -444,17 +435,11 @@ export function Cms() {
 					</summary>
 					<fieldset disabled={!editable} className="min-w-0 pt-4">
 						<div className="mb-7 flex flex-wrap gap-2 border-b pb-4">
-							{tabs.map((name) => (
-								<Button
-									key={name}
-									variant={tab === name ? "default" : "ghost"}
-									size="sm"
-									aria-pressed={tab === name}
-									onClick={() => setTab(name)}
-								>
-									{name}
-								</Button>
-							))}
+							<Tabs
+								value={tab}
+								onChange={setTab}
+								items={tabs.map((name) => ({ value: name, label: name }))}
+							/>
 						</div>
 						{tab === "Hero" && <HeroPanelsEditor content={content} edit={edit} />}
 						{tab === "Navigation & footer" && (
@@ -682,10 +667,7 @@ export function Cms() {
 						<Button variant="outline" size="sm" onClick={() => setDiscardDialogOpen(false)}>
 							Cancel
 						</Button>
-						<Button variant="destructive" size="sm" onClick={discardDraft} className="gap-1.5">
-							<Trash2 className="size-3.5" />
-							<span>Discard draft</span>
-						</Button>
+						<HoldButton onConfirm={discardDraft}>Hold to discard draft</HoldButton>
 					</DialogFooter>
 				</DialogContent>
 			</Dialog>

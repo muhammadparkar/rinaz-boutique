@@ -1,85 +1,103 @@
 /*
-  RINAZ admin. The rail is black lacquer, the work ground is cool pattern-paper white.
-  Gold belongs to the tape and the active position only. 1px rules, no shadows on content.
-  Shape: controls 4px, panels 6px, nothing pill-shaped except status chips.
+  RINAZ admin, Kestrel look: soft grey-blue page, white cards with soft shadows, pale panel
+  sidebar, one accent colour (--ks-accent) for the active state, buttons and charts.
+  Tokens follow the Kestrel dashboard (components/admin/kestrel.css holds the components).
 */
-.admin-workspace {
-  --ops-rail: #121110;
-  --ops-rail-2: #1c1b19;
-  --ops-rail-line: #2b2a27;
-  --ops-rail-ink: #eeece7;
-  --ops-rail-muted: #9a978f;
+.admin-workspace,
+body:has(.admin-workspace) {
+  --ks-accent: #1d62de;
+  --ops-rail: #f2f5f8;
+  --ops-rail-2: #e5eaf1;
+  --ops-rail-line: #e0e5ec;
+  --ops-rail-ink: #101827;
+  --ops-rail-muted: #566377;
 
-  --ops-bg: #f5f6f8;
-  --ops-surface: #ffffff;
-  --ops-surface-2: #f8fafc;
-  --ops-sunken: #eef1f5;
-  --ops-line: #e2e6ed;
-  --ops-line-strong: #cbd2dd;
-  --ops-ink: #20242c;
-  --ops-ink-2: #3c4553;
-  --ops-muted: #596578;
-  --ops-faint: #596578;
+  --ops-bg: #eaeef3;
+  --ops-surface: #fbfcfd;
+  --ops-surface-2: #f2f5f8;
+  --ops-sunken: #eef2f6;
+  --ops-line: #e0e5ec;
+  --ops-line-strong: #cdd4de;
+  --ops-ink: #101827;
+  --ops-ink-2: #2a3546;
+  --ops-muted: #566377;
+  --ops-faint: #5c687c;
 
-  --ops-gold: #e2b13c;
-  --ops-gold-soft: #f6e7bf;
-  --ops-gold-ink: #121110;
+  --ops-gold: #1d62de;
+  --ops-gold-soft: #d0def8;
+  --ops-gold-ink: #ffffff;
 
-  --ops-primary: #161514;
-  --ops-primary-ink: #fcfcfb;
+  --ops-primary: #1d62de;
+  --ops-primary-ink: #ffffff;
 
-  /* States are marks in ink (filled, hollow, faint); only critical gets colour: oxblood. */
-  --ops-ok: #166844;
-  --ops-ok-soft: #e8f5ed;
-  --ops-warn: #925500;
-  --ops-warn-soft: #fff3da;
-  --ops-bad: #b03039;
-  --ops-bad-soft: #ffedef;
-  --ops-info: #285db0;
-  --ops-info-soft: #edf3ff;
+  --ops-ok: #1a7a43;
+  --ops-ok-soft: #e2f3e8;
+  --ops-warn: #95590a;
+  --ops-warn-soft: #fbefd9;
+  --ops-bad: #b8322a;
+  --ops-bad-soft: #fbe6e3;
+  --ops-info: #5b3cc2;
+  --ops-info-soft: #ece7fb;
 
-  --ops-overlay: rgb(18 17 16 / 0.42);
-  --ops-float-shadow: 0 2px 6px rgb(18 17 16 / 0.08), 0 16px 40px -12px rgb(18 17 16 / 0.22);
+  --ops-overlay: rgb(11 16 23 / 0.32);
+  --ops-float-shadow: 0 2px 4px rgba(16, 24, 39, 0.05), 0 24px 60px -20px rgba(16, 24, 39, 0.25);
+  --ks-shadow: 0 1px 2px rgba(16, 24, 39, 0.04), 0 12px 32px -16px rgba(16, 24, 39, 0.14);
+  --ks-brand: var(--ks-accent);
+  --ks-brand-ink: color-mix(in oklab, var(--ks-accent) 76%, #000);
+  --ks-soft: color-mix(in oklab, var(--ks-brand) 12%, var(--ops-surface));
+  --ks-soft2: color-mix(in oklab, var(--ks-brand) 22%, var(--ops-surface));
   color-scheme: light;
 }
 
-.dark .admin-workspace {
-  --ops-rail: #0c0b0a;
-  --ops-rail-2: #171614;
-  --ops-rail-line: #24231f;
+.dark .admin-workspace,
+.dark body:has(.admin-workspace) {
+  --ops-rail: #10161f;
+  --ops-rail-2: #232c3c;
+  --ops-rail-line: #252f40;
+  --ops-rail-ink: #edf1f7;
+  --ops-rail-muted: #a0abbd;
 
-  --ops-bg: #0c0b0a;
-  --ops-surface: #141312;
-  --ops-surface-2: #1b1a18;
-  --ops-sunken: #0e0d0c;
-  --ops-line: #262421;
-  --ops-line-strong: #383632;
-  --ops-ink: #f5f4f0;
-  --ops-ink-2: #d6d4ce;
-  --ops-muted: #b0ada6;
-  --ops-faint: #a29f98;
+  --ops-bg: #0b1017;
+  --ops-surface: #151c27;
+  --ops-surface-2: #10161f;
+  --ops-sunken: #1b2331;
+  --ops-line: #252f40;
+  --ops-line-strong: #334057;
+  --ops-ink: #edf1f7;
+  --ops-ink-2: #d3dae6;
+  --ops-muted: #a0abbd;
+  --ops-faint: #8f9bb0;
 
-  --ops-gold: #e2b13c;
-  --ops-gold-soft: #3a3020;
+  --ops-gold: #5b8ef0;
+  --ops-gold-soft: #22324f;
+  --ops-gold-ink: #0b1017;
 
-  --ops-primary: #eeece7;
-  --ops-primary-ink: #141312;
+  --ops-primary: #4f86ee;
+  --ops-primary-ink: #0b1017;
 
-  --ops-ok: #77dfad;
-  --ops-ok-soft: #173329;
-  --ops-warn: #f4cb7a;
-  --ops-warn-soft: #382c1b;
-  --ops-bad: #ff9aa3;
-  --ops-bad-soft: #3b232b;
-  --ops-info: #96beff;
-  --ops-info-soft: #20314d;
+  --ops-ok: #3fb66d;
+  --ops-ok-soft: #15281f;
+  --ops-warn: #e0a040;
+  --ops-warn-soft: #2c2416;
+  --ops-bad: #ef6b61;
+  --ops-bad-soft: #2f1b1d;
+  --ops-info: #a08cf2;
+  --ops-info-soft: #241f3c;
 
   --ops-overlay: rgb(0 0 0 / 0.6);
-  --ops-float-shadow: 0 2px 6px rgb(0 0 0 / 0.4), 0 18px 44px -12px rgb(0 0 0 / 0.7);
+  --ops-float-shadow: 0 2px 4px rgba(0, 0, 0, 0.4), 0 24px 60px -20px rgba(0, 0, 0, 0.8);
+  --ks-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px -16px rgba(0, 0, 0, 0.6);
+  --ks-brand: color-mix(in oklab, var(--ks-accent) 84%, #fff);
+  --ks-brand-ink: color-mix(in oklab, var(--ks-accent) 42%, #fff);
   color-scheme: dark;
 }
 
 @theme inline {
+  --color-ks-brand: var(--ks-brand);
+  --color-ks-brand-ink: var(--ks-brand-ink);
+  --color-ks-soft: var(--ks-soft);
+  --color-ks-soft2: var(--ks-soft2);
+  --shadow-ks: var(--ks-shadow);
   --color-ops-rail: var(--ops-rail);
   --color-ops-rail-2: var(--ops-rail-2);
   --color-ops-rail-line: var(--ops-rail-line);
@@ -181,7 +199,6 @@
   --popover-foreground: var(--ops-ink);
 }
 #admin-main { color: var(--ops-ink); }
-#admin-main h1 { font-size: 1.75rem; line-height: 1.3; }
 #admin-main h2 { letter-spacing: -0.015em; }
 #admin-main section, #admin-main table { border-color: var(--ops-line); }
 #admin-main th { font-weight: 600; color: var(--ops-muted); }
@@ -196,4 +213,100 @@
 #admin-main .workflow-demo-note { color: var(--ops-muted); background: var(--ops-surface-2); }
 @media (prefers-reduced-motion: reduce) {
  #admin-main *, #admin-main *::before, #admin-main *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------------------------------------------------------------- Kestrel components */
+.admin-workspace :focus-visible { outline: none; box-shadow: 0 0 0 2px var(--ops-surface), 0 0 0 4px var(--ks-brand); }
+.ks-card {
+  position: relative; min-width: 0; background: var(--ops-surface); border-radius: 22px; padding: 20px;
+  box-shadow: var(--ks-shadow); border: 1px solid transparent;
+}
+.dark .ks-card { border-color: var(--ops-line); }
+.ks-title { font-size: 1.125rem; font-weight: 600; letter-spacing: -0.01em; }
+.ks-icon {
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px; color: var(--ops-muted);
+  transition: background 0.18s, color 0.18s, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ks-icon:hover { background: var(--ops-sunken); color: var(--ops-ink); }
+.ks-icon:active { transform: scale(0.94); }
+.ks-live { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ops-ok); letter-spacing: 0.02em; }
+.ks-live i { position: relative; width: 7px; height: 7px; border-radius: 50%; background: var(--ops-ok); }
+.ks-live i::after {
+  content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1.5px solid var(--ops-ok);
+  animation: ks-pulse 1.8s ease-out infinite;
+}
+@keyframes ks-pulse { 0% { transform: scale(0.5); opacity: 0.9; } 100% { transform: scale(1.6); opacity: 0; } }
+.ks-seg { position: relative; display: inline-flex; padding: 3px; border-radius: 999px; background: var(--ops-sunken); isolation: isolate; }
+
+/* Existing admin markup picks up the Kestrel surfaces. */
+#admin-main :is(section.border, [data-slot="card"]) {
+  border-radius: 22px; border-color: transparent; background: var(--ops-surface); box-shadow: var(--ks-shadow);
+}
+.dark #admin-main :is(section.border, [data-slot="card"]) { border-color: var(--ops-line); }
+#admin-main :is(section.border, [data-slot="card"]) :is(section.border, [data-slot="card"]) {
+  border-radius: 16px; box-shadow: none; border-color: var(--ops-line); background: var(--ops-surface);
+}
+#admin-main h2 { font-weight: 600; letter-spacing: -0.01em; }
+#admin-main table { font-size: 14px; }
+#admin-main thead th { font-size: 13px; font-weight: 500; color: var(--ops-muted); }
+#admin-main tbody tr:hover { background: var(--ops-sunken); }
+@media (prefers-reduced-motion: reduce) {
+  .ks-live i::after { animation: none; }
+}
+
+/* Switches: Kestrel track, Apple-style knob. Pressing stretches the knob (squash); releasing
+   springs it across with a little overshoot. Sizes and positions live here so the motion is one rule. */
+:where(.admin-workspace, .admin-content-theme) [data-slot="switch"] {
+  --track-w: 40px; --track-h: 24px; --knob: 18px; --stretch: 6px;
+  position: relative; display: inline-flex; flex: none; width: var(--track-w); height: var(--track-h);
+  border-radius: 999px; background: var(--ops-line-strong); transition: background-color 0.32s;
+}
+:where(.admin-workspace, .admin-content-theme) [data-slot="switch"][data-size="sm"] {
+  --track-w: 32px; --track-h: 20px; --knob: 14px; --stretch: 5px;
+}
+:where(.admin-workspace, .admin-content-theme) [data-slot="switch"][data-state="checked"] { background: var(--ks-brand); }
+:where(.admin-workspace, .admin-content-theme) [data-slot="switch-thumb"] {
+  position: absolute; top: 3px; left: 3px; width: var(--knob); height: var(--knob); border-radius: 999px;
+  background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+  transition: left 0.5s cubic-bezier(0.3, 1.45, 0.5, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+:where(.admin-workspace, .admin-content-theme) [data-slot="switch"][data-state="checked"] [data-slot="switch-thumb"] {
+  left: calc(100% - var(--knob) - 3px);
+}
+:where(.admin-workspace, .admin-content-theme) [data-slot="switch"]:not([data-disabled]):active [data-slot="switch-thumb"] {
+  width: calc(var(--knob) + var(--stretch));
+}
+:where(.admin-workspace, .admin-content-theme) [data-slot="switch"][data-state="checked"]:not([data-disabled]):active [data-slot="switch-thumb"] {
+  left: calc(100% - var(--knob) - var(--stretch) - 3px);
+}
+:where(.admin-workspace, .admin-content-theme) [data-slot="switch"]:focus-visible {
+  box-shadow: 0 0 0 2px var(--ops-surface), 0 0 0 4px var(--ks-brand);
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.admin-workspace, .admin-content-theme) [data-slot="switch"],
+  :where(.admin-workspace, .admin-content-theme) [data-slot="switch-thumb"] { transition: none; }
+}
+
+/* The shopper cookie prompt is for the storefront; staff working in the admin never see it. */
+body:has(.admin-workspace) section[aria-labelledby="cookie-consent-title"] { display: none; }
+
+/* Origin-aware menus: open by scaling out of the trigger's edge (Radix sets the origin). */
+@media (prefers-reduced-motion: no-preference) {
+  body:has(.admin-workspace) :is([data-slot="dropdown-menu-content"], [data-slot="popover-content"], [data-slot="select-content"], [data-slot="tooltip-content"])[data-state="open"] {
+    animation: ks-origin-in 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  body:has(.admin-workspace) :is([data-slot="dropdown-menu-content"], [data-slot="popover-content"], [data-slot="select-content"])[data-state="closed"] {
+    animation: ks-origin-out 0.14s ease-in forwards;
+  }
+}
+@keyframes ks-origin-in { from { opacity: 0; transform: scale(0.88); } }
+@keyframes ks-origin-out { to { opacity: 0; transform: scale(0.94); } }
+
+/* Magnetic primary buttons (offsets set by the Button component). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="button"][data-magnetic] {
+    translate: var(--mx, 0px) var(--my, 0px);
+    transition: translate 0.45s cubic-bezier(0.22, 1, 0.36, 1), scale 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.18s, box-shadow 0.18s;
+  }
 }

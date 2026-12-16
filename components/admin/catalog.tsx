@@ -6,7 +6,9 @@ import { Button } from "@/components/admin/ui/button";
 import { Input } from "@/components/admin/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/admin/ui/table";
 import type { Category, DemoState, Product, Variant } from "@/lib/admin/model";
+import { CURRENCY, LOCALE } from "@/lib/constants";
 import { formatMoney } from "@/lib/money";
+import { ActionButton } from "./motion";
 import { StatusBadge } from "./operations/components/ui";
 import { useAdmin } from "./provider";
 import {
@@ -20,7 +22,7 @@ import {
 	SelectField,
 } from "./shared";
 
-const money = (amount: string) => formatMoney({ amount, currency: "USD", locale: "en-US" });
+const money = (amount: string) => formatMoney({ amount, currency: CURRENCY, locale: LOCALE });
 const newVariant = (): Variant => ({
 	id: crypto.randomUUID(),
 	sku: "",
@@ -77,7 +79,7 @@ function ProductEditor({ original, onClose }: { original: Product; onClose: () =
 		}
 	};
 	const save = async (publish = false) => {
-		if (publish && !confirmImages([product])) return;
+		if (publish && !confirmImages([product])) return false;
 		const prior = state.draft.products.find((p) => p.id === product.id);
 		const changes = product.variants
 			.filter((v) => prior?.variants.find((p) => p.id === v.id)?.stock !== v.stock)
@@ -98,14 +100,14 @@ function ProductEditor({ original, onClose }: { original: Product; onClose: () =
 			draft: { ...state.draft, products },
 			adjustments: [...changes, ...state.adjustments],
 		};
-		if (
-			await commit(
-				publish ? publishProducts(drafted, [product]) : drafted,
-				publish ? `Published ${product.name || "product"}` : "Product draft saved",
-				"catalog",
-			)
-		)
-			onClose();
+		const ok = await commit(
+			publish ? publishProducts(drafted, [product]) : drafted,
+			publish ? `Published ${product.name || "product"}` : "Product draft saved",
+			"catalog",
+		);
+		// Let the button's check mark land before leaving the editor.
+		if (ok) window.setTimeout(onClose, 650);
+		return ok;
 	};
 	return (
 		<>
@@ -121,10 +123,10 @@ function ProductEditor({ original, onClose }: { original: Product; onClose: () =
 					<ArrowLeft />
 					Back
 				</Button>
-				<Button variant={role === "Owner" ? "outline" : "default"} onClick={() => save()}>
+				<ActionButton variant={role === "Owner" ? "outline" : "primary"} onAction={() => save()}>
 					Save draft
-				</Button>
-				{role === "Owner" && <Button onClick={() => save(true)}>Save &amp; publish</Button>}
+				</ActionButton>
+				{role === "Owner" && <ActionButton onAction={() => save(true)}>Save &amp; publish</ActionButton>}
 			</PageHeading>
 			<div className="grid grid-cols-1 gap-8 xl:grid-cols-[1.5fr_1fr]">
 				<section className="space-y-6 rounded-lg border bg-background p-6">
@@ -219,7 +221,8 @@ function ProductEditor({ original, onClose }: { original: Product; onClose: () =
 					<div>
 						<h2 className="text-xl">Variants & pricing</h2>
 						<p className="mt-1 text-xs text-muted-foreground">
-							Prices in USD minor units: 68000 = $680.00. Sale price must not exceed original price.
+							Prices in paise (INR minor units): 5678000 = ₹56,780.00. Sale price must not exceed original
+							price.
 						</p>
 					</div>
 					<Button
@@ -287,10 +290,10 @@ function ProductEditor({ original, onClose }: { original: Product; onClose: () =
 export function Products() {
 	const { state, commit, setDirty, role } = useAdmin();
 	const pending = state.draft.products.filter((p) => isUnpublished(p, state.published.products));
-	const publishAll = () => {
-		if (confirmImages(pending))
-			commit(publishProducts(state, pending), `Published ${pending.length} catalog changes`, "catalog");
-	};
+	const publishAll = () =>
+		confirmImages(pending)
+			? commit(publishProducts(state, pending), `Published ${pending.length} catalog changes`, "catalog")
+			: false;
 	const [editing, setEditing] = useState<Product | null>(null);
 	const searchParams = useSearchParams();
 	const search = searchParams.get("search") ?? "";
@@ -332,9 +335,7 @@ export function Products() {
 						live yet: {pending.map((p) => p.name || "Untitled").join(", ")}.
 					</p>
 					{role === "Owner" ? (
-						<Button size="sm" onClick={publishAll}>
-							Publish all catalog changes ({pending.length})
-						</Button>
+						<ActionButton onAction={publishAll}>Publish all catalog changes ({pending.length})</ActionButton>
 					) : (
 						<span className="text-xs text-muted-foreground">Waiting for an Owner to publish</span>
 					)}
