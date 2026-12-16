@@ -32,11 +32,12 @@ import { Label } from "@/components/admin/ui/label";
 import { type Content, canEdit, type LinkItem } from "@/lib/admin/model";
 import { saveWebsiteVersion } from "@/lib/admin/repository";
 import { applyEditorMessage, contentHistory, type EditorMessage } from "@/lib/admin/visual-editor";
+import { HeroPanelsEditor } from "./hero-panels-editor";
 import { LiveDraftPreview } from "./live-draft-preview";
 import { useAdmin } from "./provider";
-import { Field, MediaPicker, PageHeading, SelectField } from "./shared";
+import { Field, PageHeading, SelectField } from "./shared";
 
-const tabs = ["Homepage", "Hero slides", "Navigation & footer", "Pages & SEO", "FAQs", "Store details"];
+const tabs = ["Homepage", "Hero", "Navigation & footer", "Pages & SEO", "FAQs", "Store details"];
 function LinkEditor({ links, onChange }: { links: LinkItem[]; onChange: (links: LinkItem[]) => void }) {
 	return (
 		<div className="space-y-4">
@@ -121,7 +122,7 @@ export function Cms() {
 			if (message.slideId && !content.slides.some((slide) => slide.id === message.slideId)) return;
 			if (target.type === "hero" && message.slideId) setSlideId(message.slideId);
 			setSectionId(target.id);
-			setTab(target.type === "hero" ? "Hero slides" : "Homepage");
+			setTab(target.type === "hero" ? "Hero" : "Homepage");
 		} else {
 			const next = applyEditorMessage(content, state.media, role, message, state.draft.products);
 			if (next !== content)
@@ -135,6 +136,7 @@ export function Cms() {
 	};
 
 	const page = content.pages.find((p) => p.id === pageId);
+	const liveMatchesDraft = JSON.stringify(state.draft) === JSON.stringify(state.published);
 	const saved = () => commit(saveWebsiteVersion(state, content), "Website draft version saved", "cms");
 	const publish = () => {
 		if (dirty) {
@@ -286,9 +288,13 @@ export function Cms() {
 					<div>
 						<div className="flex items-center gap-2">
 							<span className="text-xs font-semibold text-foreground">
-								{state.publishedAt ? "Published to storefront" : "Unpublished Draft State"}
+								{!state.publishedAt
+									? "Unpublished Draft State"
+									: liveMatchesDraft
+										? "Published to storefront"
+										: "Draft has unpublished changes"}
 							</span>
-							{state.publishedAt ? (
+							{state.publishedAt && liveMatchesDraft ? (
 								<span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-500 border border-emerald-500/20">
 									<span className="size-1.5 rounded-full bg-emerald-500" /> Live
 								</span>
@@ -423,13 +429,13 @@ export function Cms() {
 					focusId={
 						tab === "Homepage"
 							? `preview-section-${sectionId}`
-							: tab === "Hero slides"
+							: tab === "Hero"
 								? "preview-section-hero"
 								: tab === "Navigation & footer"
 									? "preview-footer"
 									: "preview-header"
 					}
-					slideId={tab === "Hero slides" ? slideId : ""}
+					slideId={tab === "Hero" ? slideId : ""}
 				/>
 				<details className="group min-w-0 border-t pt-4">
 					<summary className="flex cursor-pointer list-none items-center justify-between py-2 text-sm font-medium select-none [&::-webkit-details-marker]:hidden">
@@ -450,125 +456,7 @@ export function Cms() {
 								</Button>
 							))}
 						</div>
-						{tab === "Hero slides" && (
-							<div className="space-y-6">
-								{content.slides.map((slide, index) => {
-									const update = (patch: Partial<typeof slide>) =>
-										edit({
-											...content,
-											slides: content.slides.map((s) => (s.id === slide.id ? { ...s, ...patch } : s)),
-										});
-									return (
-										<section
-											key={slide.id}
-											onFocusCapture={() => setSlideId(slide.id)}
-											onPointerDown={() => setSlideId(slide.id)}
-											className="space-y-5 rounded-lg border bg-background p-6"
-										>
-											<div className="flex flex-wrap items-center justify-between gap-3">
-												<h2 className="text-xl">Campaign {index + 1}</h2>
-												<Button
-													variant="outline"
-													size="sm"
-													disabled={content.slides.length < 2}
-													onClick={() =>
-														edit({ ...content, slides: content.slides.filter((s) => s.id !== slide.id) })
-													}
-												>
-													Remove slide
-												</Button>
-											</div>
-											<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-												<Field
-													label="Hero title"
-													value={slide.title}
-													onChange={(title) => update({ title })}
-												/>
-												<Field
-													label="Accent line"
-													value={slide.accent}
-													onChange={(accent) => update({ accent })}
-												/>
-											</div>
-											<Field
-												label="Campaign copy"
-												value={slide.copy}
-												multiline
-												onChange={(copy) => update({ copy })}
-											/>
-											<div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-												{slide.images.map((image, i) => (
-													<div key={i} className="space-y-4">
-														<MediaPicker
-															label={`Campaign image ${i + 1}`}
-															value={image.src}
-															allowEmpty={false}
-															onChange={(src) =>
-																update({
-																	images: slide.images.map((item, n) =>
-																		n === i
-																			? { src, alt: state.media.find((m) => m.src === src)?.alt || item.alt }
-																			: item,
-																	),
-																})
-															}
-														/>
-														<Field
-															label={`Image ${i + 1} alt text`}
-															value={image.alt}
-															onChange={(alt) =>
-																update({
-																	images: slide.images.map((item, n) => (n === i ? { ...item, alt } : item)),
-																})
-															}
-														/>
-													</div>
-												))}
-											</div>
-											<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-												<Field
-													label="Primary CTA label"
-													value={slide.cta.label}
-													onChange={(label) => update({ cta: { ...slide.cta, label } })}
-												/>
-												<Field
-													label="Primary CTA destination"
-													value={slide.cta.href}
-													onChange={(href) => update({ cta: { ...slide.cta, href } })}
-												/>
-												<Field
-													label="Secondary CTA label"
-													value={slide.secondary.label}
-													onChange={(label) => update({ secondary: { ...slide.secondary, label } })}
-												/>
-												<Field
-													label="Secondary CTA destination"
-													value={slide.secondary.href}
-													onChange={(href) => update({ secondary: { ...slide.secondary, href } })}
-												/>
-											</div>
-										</section>
-									);
-								})}
-								<Button
-									variant="outline"
-									onClick={() => {
-										const first = content.slides[0];
-										if (first)
-											edit({
-												...content,
-												slides: [
-													...content.slides,
-													{ ...structuredClone(first), id: crypto.randomUUID(), title: "New campaign" },
-												],
-											});
-									}}
-								>
-									<Plus />
-									Add campaign
-								</Button>
-							</div>
-						)}
+						{tab === "Hero" && <HeroPanelsEditor content={content} edit={edit} />}
 						{tab === "Navigation & footer" && (
 							<div className="space-y-6">
 								<section className="space-y-5 rounded-lg border bg-background p-6">

@@ -1,3 +1,4 @@
+import { type HeroPanel, heroSchema } from "@/lib/sections/hero";
 import type { HeroSlide } from "@/lib/storefront-content";
 
 export const roles = ["Owner", "Editor", "Catalog Manager", "Operations"] as const;
@@ -54,7 +55,10 @@ export type Content = {
 	announcement: { enabled: boolean; text: string; href: string };
 	navigation: LinkItem[];
 	footer: { text: string; links: LinkItem[] };
+	// ponytail: legacy campaign slides, no longer rendered; drop with a data migration.
 	slides: HeroSlide[];
+	/** Hero panels the storefront renders. Missing on stores saved before the hero became editable. */
+	heroPanels?: HeroPanel[];
 	sections: Section[];
 	pages: { id: string; title: string; text: string; seoTitle: string; seoDescription: string }[];
 	contact: { email: string; phone: string; address: string };
@@ -166,6 +170,7 @@ export function validateSnapshot(snapshot: Snapshot) {
 		...content.footer.links,
 		{ href: content.announcement.href, label: "Announcement" },
 		...content.slides.flatMap((s) => [s.cta, s.secondary]),
+		...(content.heroPanels ?? []),
 		...content.sections.filter((s) => s.ctaHref).map((s) => ({ href: s.ctaHref, label: s.ctaLabel })),
 	];
 	if (links.some((l) => !l.label.trim() || !safeHref(l.href)))
@@ -180,6 +185,15 @@ export function validateSnapshot(snapshot: Snapshot) {
 		)
 	)
 		throw new Error("Each hero needs a title and two images with alt text.");
+	if (
+		content.heroPanels &&
+		(content.heroPanels.length < heroSchema.panels.min ||
+			!unique(content.heroPanels.map((p) => p.id)) ||
+			content.heroPanels.some((p) => !safeImage(p.image)))
+	)
+		throw new Error(
+			`The hero needs at least ${heroSchema.panels.min} panel, unique panel IDs, and supported images.`,
+		);
 	if (
 		!unique(content.sections.map((s) => s.id)) ||
 		content.sections.some(
@@ -213,6 +227,9 @@ export function mediaUsage(state: DemoState, src: string) {
 				...snapshot.content.slides
 					.filter((s) => s.images.some((i) => i.src === src))
 					.map((s) => `${prefix}: ${s.title}`),
+				...(snapshot.content.heroPanels ?? [])
+					.filter((p) => p.image === src)
+					.map((p) => `${prefix}: Hero · ${p.label}`),
 				...snapshot.content.sections.filter((s) => s.image === src).map((s) => `${prefix}: ${s.title}`),
 			];
 		},
@@ -248,6 +265,11 @@ export function isSnapshot(v: unknown): v is Snapshot {
 				Array.isArray(s.images) &&
 				s.images.every((i) => fields(i, ["src", "alt"])),
 		) &&
+		(c.heroPanels === undefined ||
+			(Array.isArray(c.heroPanels) &&
+				c.heroPanels.every(
+					(p) => fields(p, ["id", "label", "href", "image"]) && typeof p.fullLength === "boolean",
+				))) &&
 		Array.isArray(c.sections) &&
 		c.sections.every(
 			(s) =>
@@ -358,6 +380,7 @@ export function parseDemoState(input: unknown): DemoState {
 			...s.categories.map((c) => c.image),
 			...s.content.slides.flatMap((slide) => slide.images.map((i) => i.src)),
 			...s.content.sections.map((section) => section.image),
+			...(s.content.heroPanels ?? []).map((panel) => panel.image),
 		])
 		.filter((src) => src.startsWith("media:"));
 	if (referenced.some((src) => !state.media.some((m) => m.src === src && m.uploaded)))

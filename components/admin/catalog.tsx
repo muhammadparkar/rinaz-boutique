@@ -5,11 +5,20 @@ import { ArrowLeft, Plus, Search } from "@/components/admin/preset-icons";
 import { Button } from "@/components/admin/ui/button";
 import { Input } from "@/components/admin/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/admin/ui/table";
-import type { Category, Product, Variant } from "@/lib/admin/model";
+import type { Category, DemoState, Product, Variant } from "@/lib/admin/model";
 import { formatMoney } from "@/lib/money";
 import { StatusBadge } from "./operations/components/ui";
 import { useAdmin } from "./provider";
-import { AdminImage, Confirm, EmptyState, Field, MediaPicker, PageHeading, SelectField } from "./shared";
+import {
+	AdminImage,
+	Confirm,
+	EmptyState,
+	Field,
+	ImagePickerDialog,
+	MediaPicker,
+	PageHeading,
+	SelectField,
+} from "./shared";
 
 const money = (amount: string) => formatMoney({ amount, currency: "USD", locale: "en-US" });
 const newVariant = (): Variant => ({
@@ -22,9 +31,39 @@ const newVariant = (): Variant => ({
 	images: [],
 	attributes: {},
 });
+// A product is "unpublished" when its draft differs from what the storefront serves.
+const isUnpublished = (draft: Product, published: Product[]) =>
+	JSON.stringify(draft) !== JSON.stringify(published.find((p) => p.id === draft.id));
+
+// Copies the given draft products (and the category list they reference) to the published catalog.
+const publishProducts = (state: DemoState, products: Product[]): DemoState => ({
+	...state,
+	published: {
+		...state.published,
+		categories: structuredClone(state.draft.categories),
+		products: [
+			...state.published.products.map((p) => products.find((item) => item.id === p.id) ?? p),
+			...products.filter((item) => !state.published.products.some((p) => p.id === item.id)),
+		].map((p) => structuredClone(p)),
+	},
+	publishedAt: new Date().toISOString(),
+});
+
+const confirmImages = (products: Product[]) => {
+	const bare = products.filter((p) => p.status === "published" && p.images.length === 0);
+	return (
+		!bare.length ||
+		window.confirm(
+			`${bare.map((p) => p.name).join(", ")} ${bare.length === 1 ? "has" : "have"} no images and will show blank on the storefront. Publish anyway?`,
+		)
+	);
+};
+
 function ProductEditor({ original, onClose }: { original: Product; onClose: () => void }) {
-	const { state, commit, setDirty, dirty } = useAdmin();
+	const { state, commit, setDirty, dirty, role } = useAdmin();
 	const [product, setProduct] = useState(original);
+	// null = picker closed; -1 = add a new image; n = replace image n.
+	const [picking, setPicking] = useState<number | null>(null);
 	const edit = (next: Product) => {
 		setProduct(next);
 		setDirty(true);
@@ -37,7 +76,8 @@ function ProductEditor({ original, onClose }: { original: Product; onClose: () =
 			onClose();
 		}
 	};
-	const save = async () => {
+	const save = async (publish = false) => {
+		if (publish && !confirmImages([product])) return;
 		const prior = state.draft.products.find((p) => p.id === product.id);
 		const changes = product.variants
 			.filter((v) => prior?.variants.find((p) => p.id === v.id)?.stock !== v.stock)
@@ -53,10 +93,15 @@ function ProductEditor({ original, onClose }: { original: Product; onClose: () =
 		const products = prior
 			? state.draft.products.map((p) => (p.id === product.id ? product : p))
 			: [...state.draft.products, product];
+		const drafted: DemoState = {
+			...state,
+			draft: { ...state.draft, products },
+			adjustments: [...changes, ...state.adjustments],
+		};
 		if (
 			await commit(
-				{ ...state, draft: { ...state.draft, products }, adjustments: [...changes, ...state.adjustments] },
-				"Product draft saved",
+				publish ? publishProducts(drafted, [product]) : drafted,
+				publish ? `Published ${product.name || "product"}` : "Product draft saved",
 				"catalog",
 			)
 		)
@@ -66,13 +111,20 @@ function ProductEditor({ original, onClose }: { original: Product; onClose: () =
 		<>
 			<PageHeading
 				title={original.name || "A new addition"}
-				description="Product edits are drafts until an Owner publishes the demo."
+				description={
+					role === "Owner"
+						? "Save keeps changes as a draft. Publish puts them on the storefront."
+						: "Your changes are saved as a draft. An Owner publishes them to the storefront."
+				}
 			>
 				<Button variant="outline" onClick={close}>
 					<ArrowLeft />
 					Back
 				</Button>
-				<Button onClick={save}>Save product draft</Button>
+				<Button variant={role === "Owner" ? "outline" : "default"} onClick={() => save()}>
+					Save draft
+				</Button>
+				{role === "Owner" && <Button onClick={() => save(true)}>Save &amp; publish</Button>}
 			</PageHeading>
 			<div className="grid grid-cols-1 gap-8 xl:grid-cols-[1.5fr_1fr]">
 				<section className="space-y-6 rounded-lg border bg-background p-6">
@@ -113,33 +165,53 @@ function ProductEditor({ original, onClose }: { original: Product; onClose: () =
 					{product.images.map((src, index) => (
 						<div key={`${src}-${index}`} className="space-y-2">
 							<AdminImage src={src} alt={product.name} className="h-40 w-full rounded object-cover" />
-							<MediaPicker
-								label={`Image ${index + 1}`}
-								value={src}
-								allowEmpty={false}
-								onChange={(next) =>
-									edit({ ...product, images: product.images.map((image, i) => (i === index ? next : image)) })
-								}
-							/>
-							<Button
-								variant="ghost"
-								size="sm"
-								onClick={() => edit({ ...product, images: product.images.filter((_, i) => i !== index) })}
-							>
-								Remove image
-							</Button>
+							<div className="flex flex-wrap gap-2">
+								{index === 0 ? (
+									<span className="self-center text-xs text-muted-foreground">Main image</span>
+								) : (
+									<Button
+										variant="outline"
+										size="sm"
+										onClick={() =>
+											edit({
+												...product,
+												images: [src, ...product.images.filter((_, i) => i !== index)],
+											})
+										}
+									>
+										Make main image
+									</Button>
+								)}
+								<Button variant="outline" size="sm" onClick={() => setPicking(index)}>
+									Replace
+								</Button>
+								<Button
+									variant="ghost"
+									size="sm"
+									onClick={() => edit({ ...product, images: product.images.filter((_, i) => i !== index) })}
+								>
+									Remove image
+								</Button>
+							</div>
 						</div>
 					))}
-					<Button
-						variant="outline"
-						onClick={() => {
-							const first = state.media[0];
-							if (first) edit({ ...product, images: [...product.images, first.src] });
-						}}
-						disabled={!state.media.length}
-					>
-						Add image from library
+					<Button variant="outline" onClick={() => setPicking(-1)}>
+						Add image
 					</Button>
+					<ImagePickerDialog
+						open={picking !== null}
+						onOpenChange={(open) => !open && setPicking(null)}
+						title={picking === -1 ? "Add a product image" : "Replace image"}
+						onPick={(src) =>
+							edit({
+								...product,
+								images:
+									picking === -1 || picking === null
+										? [...product.images, src]
+										: product.images.map((image, i) => (i === picking ? src : image)),
+							})
+						}
+					/>
 				</section>
 			</div>
 			<section className="mt-8 rounded-lg border bg-background p-6">
@@ -213,7 +285,12 @@ function ProductEditor({ original, onClose }: { original: Product; onClose: () =
 	);
 }
 export function Products() {
-	const { state, commit, setDirty } = useAdmin();
+	const { state, commit, setDirty, role } = useAdmin();
+	const pending = state.draft.products.filter((p) => isUnpublished(p, state.published.products));
+	const publishAll = () => {
+		if (confirmImages(pending))
+			commit(publishProducts(state, pending), `Published ${pending.length} catalog changes`, "catalog");
+	};
 	const [editing, setEditing] = useState<Product | null>(null);
 	const searchParams = useSearchParams();
 	const search = searchParams.get("search") ?? "";
@@ -248,6 +325,21 @@ export function Products() {
 					Add product
 				</Button>
 			</PageHeading>
+			{pending.length > 0 && (
+				<div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3">
+					<p className="text-sm">
+						{pending.length} {pending.length === 1 ? "product has" : "products have"} changes that are not
+						live yet: {pending.map((p) => p.name || "Untitled").join(", ")}.
+					</p>
+					{role === "Owner" ? (
+						<Button size="sm" onClick={publishAll}>
+							Publish all catalog changes ({pending.length})
+						</Button>
+					) : (
+						<span className="text-xs text-muted-foreground">Waiting for an Owner to publish</span>
+					)}
+				</div>
+			)}
 			<div className="mb-5 flex flex-wrap items-end gap-4">
 				<div className="relative max-w-sm flex-1">
 					<Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
@@ -298,7 +390,14 @@ export function Products() {
 												>
 													{p.name}
 												</button>
-												<p className="mt-1 text-xs text-muted-foreground">{p.variants.length} variants</p>
+												<p className="mt-1 text-xs text-muted-foreground">
+													{p.variants.length} variants
+													{pending.includes(p) && (
+														<span className="ml-2 font-medium text-amber-600 dark:text-amber-400">
+															· Unpublished changes
+														</span>
+													)}
+												</p>
 											</div>
 										</div>
 									</TableCell>

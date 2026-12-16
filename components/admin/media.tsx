@@ -1,46 +1,19 @@
 "use client";
 import { useState } from "react";
 import { toast } from "sonner";
-import { uploadMedia } from "@/app/admin/media-actions";
 import { Search, Upload } from "@/components/admin/preset-icons";
 import { Button } from "@/components/admin/ui/button";
 import { Input } from "@/components/admin/ui/input";
 import { mediaUsage } from "@/lib/admin/model";
 import { useAdmin } from "./provider";
-import { AdminImage, Confirm, EmptyState, Field, PageHeading } from "./shared";
+import { AdminImage, Confirm, EmptyState, Field, PageHeading, useMediaUpload } from "./shared";
 export function MediaLibrary() {
 	const { state, commit, setDirty } = useAdmin();
 	const [query, setQuery] = useState("");
-	const [busy, setBusy] = useState(false);
 	const [selected, setSelected] = useState("");
 	const [alt, setAlt] = useState("");
 	const [name, setName] = useState("");
-	const upload = async (file?: File) => {
-		if (!file) return;
-		if (
-			!["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif"].includes(file.type) ||
-			file.size > 768 * 1024
-		) {
-			toast.error("Upload a JPEG, PNG, WebP, AVIF, or GIF up to 768 KB.");
-			return;
-		}
-		setBusy(true);
-		try {
-			const form = new FormData();
-			form.set("file", file);
-			const result = await uploadMedia(form);
-			if (!result.success) throw new Error(result.error);
-			await commit(
-				{ ...state, media: [...state.media, result.asset] },
-				"Image added to media library",
-				"media",
-			);
-		} catch (error) {
-			toast.error(error instanceof Error ? error.message : "Image upload failed");
-		} finally {
-			setBusy(false);
-		}
-	};
+	const { upload, busy } = useMediaUpload();
 	const current = state.media.find((m) => m.id === selected);
 	return (
 		<>
