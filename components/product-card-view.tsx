@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Price } from "@/components/currency";
 import { ProductCardDetails } from "@/components/product-card-details";
 import { WishlistToggle } from "@/components/wishlist";
+import { ZoomFrame } from "@/components/zoom-frame";
 import type {
 	APICollectionGetByIdResult,
 	APIProductGetByIdResult,
@@ -71,7 +72,8 @@ export function ProductCardView({
 				href={`/product/${product.slug}${variantSearch}`}
 				className="block min-w-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground"
 			>
-				<div className="relative mb-4 aspect-3/4 overflow-hidden bg-secondary">
+				{/* Desktop images load at twice the card width so the hover zoom stays sharp. */}
+				<ZoomFrame className="relative mb-4 aspect-3/4 overflow-hidden bg-secondary">
 					{singleVariant && !preview && (
 						<QuickAddButton
 							variantId={singleVariant.id}
@@ -104,7 +106,7 @@ export function ProductCardView({
 								src={primaryImage}
 								alt={product.name}
 								fill
-								sizes="(max-width: 1023px) 50vw, (max-width: 1599px) 25vw, 360px"
+								sizes="(max-width: 1023px) 50vw, (max-width: 1599px) 50vw, 720px"
 								className={`object-cover transition-opacity duration-500 motion-reduce:transition-none ${secondaryImage ? "group-hover:opacity-0" : ""}`}
 								priority={priority}
 							/>
@@ -130,11 +132,11 @@ export function ProductCardView({
 								src={secondaryImage}
 								alt={`${product.name} - alternate view`}
 								fill
-								sizes="(max-width: 1023px) 50vw, (max-width: 1599px) 25vw, 360px"
+								sizes="(max-width: 1023px) 50vw, (max-width: 1599px) 50vw, 720px"
 								className="object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100 motion-reduce:transition-none"
 							/>
 						))}
-				</div>
+				</ZoomFrame>
 				<ProductCardDetails name={product.name} price={priceDisplay} />
 			</Link>
 			{!preview && (
