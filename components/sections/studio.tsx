@@ -144,7 +144,7 @@ const pillars = [
 	},
 	{
 		title: "DHL Express Worldwide",
-		description: "Complimentary insured courier on orders over $400. Delivered within 2–3 business days.",
+		description: "Complimentary insured courier on orders over ₹33,400. Delivered within 2–3 business days.",
 	},
 	{
 		title: "14-Day Global Returns",

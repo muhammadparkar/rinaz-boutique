@@ -1,5 +1,6 @@
 import { and, eq, notInArray, sql } from "drizzle-orm";
 import type { Snapshot } from "@/lib/admin/model";
+import { CURRENCY } from "@/lib/constants";
 import type { getWriteDb } from "@/lib/db";
 import { prices, products, variants } from "@/lib/db/schema";
 
@@ -90,7 +91,7 @@ export async function publishCatalog(
 					if (amount > 2_147_483_647) throw new Error("Price exceeds supported range");
 					await tx
 						.insert(prices)
-						.values({ variantId: saved.id, currency: "USD", amountMinor: amount, approved: false })
+						.values({ variantId: saved.id, currency: CURRENCY, amountMinor: amount, approved: false })
 						.onConflictDoUpdate({
 							target: [prices.variantId, prices.currency],
 							set: {

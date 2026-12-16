@@ -44,7 +44,7 @@ export const faqCategories: FAQCategory[] = [
 			{
 				question: "How much does shipping cost?",
 				answer:
-					"Orders of $400 or more qualify for complimentary worldwide DHL Express delivery. Orders under $400 are shipped insured at a $25 flat rate.",
+					"Orders of ₹33,400 or more qualify for complimentary worldwide DHL Express delivery. Orders under ₹33,400 are shipped insured at a ₹2,088 flat rate.",
 			},
 			{
 				question: "How long does delivery take?",

@@ -117,7 +117,7 @@ export function FooterContent({
 										className="size-5"
 									/>
 									<Image
-										src="/brand/social/whatsapp-text.svg"
+										src="/brand/social/whatsapp-wordmark-white.svg"
 										alt=""
 										width={85}
 										height={16}

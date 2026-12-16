@@ -76,7 +76,7 @@ export async function getAdminSeed() {
 			image: photo("1733470324488-d0e10d014d80"),
 			ctaLabel: "SHOP THE CAPSULE",
 			ctaHref: "/collection/golden-hour",
-			enabled: true,
+			enabled: false,
 			productIds: [],
 		},
 		{
@@ -128,7 +128,7 @@ export async function getAdminSeed() {
 			storeName: "RINAZ STUDIO",
 			announcement: {
 				enabled: false,
-				text: "Complimentary Worldwide Insured Delivery On Orders Over $400",
+				text: "Complimentary Worldwide Insured Delivery On Orders Over ₹33,400",
 				href: "/collection/new-in",
 			},
 			navigation: structuredClone(storefrontNavigation),

@@ -8,7 +8,7 @@ type TrustBadge = {
 };
 
 const defaultBadges: TrustBadge[] = [
-	{ icon: Truck, title: "DHL Express", description: "Free over $400" },
+	{ icon: Truck, title: "DHL Express", description: "Free over ₹33,400" },
 	{ icon: ShieldCheck, title: "Certified Authentic", description: "18K gold · VVS1" },
 	{ icon: RotateCcw, title: "14-Day Returns", description: "Doorstep pickup" },
 ];

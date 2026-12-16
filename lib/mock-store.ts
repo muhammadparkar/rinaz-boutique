@@ -1,4 +1,5 @@
 import type { CommerceAdapter, JSONContent } from "@/lib/commerce-types";
+import { CURRENCY, USD_TO_INR } from "@/lib/constants";
 
 // Local demo catalog: a static catalog plus an in-memory cart, exposing the
 // same methods the storefront calls on `commerce`. Edit the arrays below to change the store.
@@ -7,6 +8,7 @@ import type { CommerceAdapter, JSONContent } from "@/lib/commerce-types";
 
 const now = new Date().toISOString();
 const img = (id: string) => `https://images.unsplash.com/photo-${id}?w=1400&q=80&auto=format&fit=crop`;
+export const PLACEHOLDER_IMAGE = "/products/placeholder.webp";
 
 const categories = [
 	{ id: "cat-abayas", name: "Abayas", slug: "haute-abayas", image: img("1760083545495-b297b1690672") },
@@ -239,21 +241,22 @@ const catalogSeed = [
 	// New arrivals, photographed in studio. Kept last so existing product IDs stay stable.
 	{
 		sku: "RS-AB-37",
-		name: "Noir Pearl Collar Cape Abaya",
-		cat: "cat-abayas",
-		price: 89000,
+		// Priced directly in rupees (whole ₹), not converted from a USD list price.
+		inr: 5500,
+		name: "Black Cape-Style Gown with Gold Beaded Collar & Hem",
+		cat: "cat-couture",
 		stock: 4,
 		sizes: ABAYA_SIZES,
 		images: ["/products/noir-pearl-collar-cape-abaya.webp"],
 		collection: "RINAZ Evening Abaya Line",
-		colors: "Jet Black · Champagne Gold",
+		colors: "Black · Gold",
 		description:
-			"A floor-sweeping cape abaya in sheer black georgette, opening over a lace inner dress. The sculpted stand collar and shoulders are encrusted by hand with pearls and gold beads, and a gold-embroidered border finishes the hem.",
+			"Sophisticated and regal, this black cape-style gown brings refined contrast through structured gold beadwork and fluid draping. A high mandarin-style collar and shoulder overlay richly encrusted with gold beads frame the neckline, while textured lace-like detailing accents the bodice and long sleeves. Flowing sheer cape panels cascade down the front and back, finished with a matching gold-beaded trim along the hemline.",
 		details: [
-			"Hand-beaded pearl and gold collar that frames the face",
-			"Sheer lace sleeves with jewelled cuffs",
-			"Full-length lace inner dress included",
-			"Dry clean only · Packaged in signature RINAZ keepsake box",
+			"Classic black base accented with gold bead and sequin work",
+			"Heavily beaded collar and shoulder overlay with matching gold-trimmed hemline",
+			"Long patterned sleeves and draped sheer cape layers for fluid movement",
+			"Ideal for evening receptions, formal parties, dinners, and festive nights",
 		],
 		composition: "Silk Georgette Cape · Cotton-Blend Lace Inner",
 		origin: "Hand-beaded in the RINAZ Couture Atelier",
@@ -261,21 +264,23 @@ const catalogSeed = [
 	},
 	{
 		sku: "RS-PK-38",
-		name: "Aqua Tissue Gota Palazzo Set",
+		// Priced directly in rupees (whole ₹), not converted from a USD list price.
+		inr: 4250,
+		name: "Seafoam Gold-Embroidered Salwar Suit with Dupatta",
 		cat: "cat-couture",
-		price: 132000,
 		stock: 3,
 		sizes: DRESS_SIZES,
 		images: ["/products/aqua-tissue-gota-palazzo-set.webp"],
 		collection: "Pakistani Formal Pret & Bridal",
-		colors: "Aqua · Antique Gold",
+		colors: "Seafoam Green · Gold",
 		description:
-			"A shimmering aqua tissue kurta with a hand-applied gold gota and sequin placket, scattered floral motifs and a scalloped hem panel. Paired with wide palazzos edged in the same gold work and a sheer organza dupatta.",
+			"Turn heads at daytime celebrations and family gatherings in this luminous seafoam-toned salwar suit set. Crafted with a subtle sheen fabric, the straight-cut tunic features a rich gold-toned embellished neckline, double vertical front placket, scalloped hem border, and scattered floral motifs across the body. Paired with matching wide-leg bottoms finished with a delicate embroidered border and a matching sheer dupatta, it balances traditional detail with comfortable movement.",
 		details: [
-			"Hand-applied gota, sequin and mirror-disc embroidery",
-			"Wide palazzos with a scalloped gold border",
-			"Sheer organza dupatta with embroidered edging",
-			"Dry clean only · Packaged in signature RINAZ keepsake box",
+			"Seafoam green finish with a soft luster",
+			"Gold-toned embellished neckline, vertical placket, scattered motifs, and scalloped hem border",
+			"Matching wide-leg trousers with embroidered ankle trim",
+			"Coordinated sheer dupatta",
+			"Ideal for festive wear, family functions, daytime events, and celebrations",
 		],
 		composition: "Silk Tissue Kurta & Palazzo · Organza Dupatta",
 		origin: "Handmade in RINAZ Lahore Atelier",
@@ -283,21 +288,23 @@ const catalogSeed = [
 	},
 	{
 		sku: "RS-PK-39",
-		name: "Lilac Crystal Net Anarkali Gown",
+		// Priced directly in rupees (whole ₹), not converted from a USD list price.
+		inr: 11500,
+		name: "Mauve Sequin-Embroidered Tiered Gown with Dupatta",
 		cat: "cat-couture",
-		price: 176000,
 		stock: 2,
 		sizes: [...DRESS_SIZES, "Custom Fit"],
 		images: ["/products/lilac-crystal-net-anarkali-gown.webp"],
 		collection: "Pakistani Formal Pret & Bridal",
-		colors: "Lilac · Silver Crystal",
+		colors: "Dusty Mauve · Lilac-Plum",
 		description:
-			"A full-length anarkali in lilac net, covered in tonal thread embroidery and hand-set silver crystals. An asymmetric scalloped overlayer falls across a flared skirt, finished with a matching net dupatta.",
+			"Designed for evening receptions, parties, and formal celebrations, this mauve gown combines flowing movement with all-over embroidered shimmer. The fitted bodice and sheer three-quarter sleeves showcase dense floral and vine-inspired detailing, flowing into a layered, asymmetrical tiered skirt with rich border work along the hem. Complete with a matching sheer dupatta draped effortlessly across the shoulders, it creates a graceful silhouette from every angle.",
 		details: [
-			"Hand-set crystal and resham thread embroidery throughout",
-			"Asymmetric scalloped overlayer on a full flared skirt",
-			"Fitted bodice with a defined waist seam",
-			"Matching lilac net dupatta included",
+			"Soft dusty mauve / lilac-plum shade",
+			"Intricate all-over embroidery and sparkle across the bodice, sheer sleeves, and tiered skirt",
+			"Flattering fitted waist with layered, flowing flare",
+			"Matching sheer dupatta included",
+			"Ideal for evening parties, receptions, weddings, and formal gatherings",
 		],
 		composition: "Soft Net Over Silk Lining · Net Dupatta",
 		origin: "Handmade in RINAZ Lahore Atelier",
@@ -305,21 +312,23 @@ const catalogSeed = [
 	},
 	{
 		sku: "RS-PK-40",
-		name: "Crimson Pleated Chiffon Maxi Dress",
+		// Priced directly in rupees (whole ₹), not converted from a USD list price.
+		inr: 4500,
+		name: "Crimson Pleated Tiered Maxi Dress",
 		cat: "cat-couture",
-		price: 78000,
 		stock: 5,
 		sizes: DRESS_SIZES,
 		images: ["/products/crimson-pleated-chiffon-maxi-dress.webp"],
 		collection: "RINAZ Evening Edit",
-		colors: "Crimson Red",
+		colors: "Deep Crimson Red",
 		description:
-			"A crimson chiffon maxi with fine knife pleats from waist to hem. A gathered bow bodice sits over a smocked waist, with sheer puffed sleeves and a ruffled high neckline.",
+			"Command attention in this striking crimson pleated maxi dress crafted for evening events, dinners, and special occasions. Designed with a delicate ruffled high neckline, a pleated bow-accented bust overlay, and a gathered, smocked-style waist, it elongates the frame before opening into a graceful tiered maxi skirt. Sheer blouson sleeves with buttoned cuffs add soft dimension and movement throughout the evening.",
 		details: [
-			"Knife-pleated skirt with a tiered hem",
-			"Gathered bow bodice over a smocked, stretch waist",
-			"Sheer puffed bishop sleeves with buttoned cuffs",
-			"Fully lined · Dry clean only",
+			"Deep crimson red hue",
+			"Ruffled neckline with a pleated bow-front bodice detail",
+			"Cinched, finely pleated waist transitioning into a flowing tiered maxi skirt",
+			"Sheer long sleeves with cuffed wrists",
+			"Ideal for formal dinners, evening galas, holiday events, and celebrations",
 		],
 		composition: "Pure Chiffon · Silk-Blend Lining",
 		origin: "Finished in the RINAZ Couture Atelier",
@@ -339,6 +348,11 @@ const bullets = (items: string[]): JSONContent => ({
 	content: items.map((item) => ({ type: "listItem", content: [para(item)] })),
 });
 
+// The list prices above were set in US dollars (minor units). The store prices in INR: convert at
+// the brand-brief rate and round to whole rupees. The database was migrated with this same formula
+// on 16 Dec 2026 (USD price rows kept, unused).
+export const toInrMinor = (usdMinor: number) => Math.round((usdMinor / 100) * USD_TO_INR) * 100;
+
 const products = catalogSeed.map((s, i) => {
 	const id = `prod-${i + 1}`;
 	const slug = s.name
@@ -353,8 +367,8 @@ const products = catalogSeed.map((s, i) => {
 		position,
 		colorValue: null,
 	}));
-	const price = String(s.price);
-	const originalPrice = String(s.originalPrice ?? s.price);
+	const price = String("inr" in s ? s.inr * 100 : toInrMinor(s.price));
+	const originalPrice = String("inr" in s ? s.inr * 100 : toInrMinor(s.originalPrice ?? s.price));
 	return {
 		id,
 		name: s.name,
@@ -377,7 +391,8 @@ const products = catalogSeed.map((s, i) => {
 				para(`SKU ${s.sku} · ${s.collection}`),
 			],
 		},
-		images: s.images.map((src) => (src.startsWith("/") ? src : img(src))),
+		// Only the four studio pieces have real photos; the rest share the RINAZ placeholder.
+		images: "inr" in s ? s.images : [PLACEHOLDER_IMAGE],
 		badge: null,
 		flags: null,
 		seo: null,
@@ -394,7 +409,8 @@ const products = catalogSeed.map((s, i) => {
 		productCollections: [],
 		variantsTypes: s.sizes.length > 1 ? [{ ...sizeType, variantValues: sizeValues }] : [],
 		translations: [],
-		createdAt: new Date(Date.now() - i * 86_400_000).toISOString(),
+		// Studio pieces are the newest arrivals, so they lead the "Newest" sort.
+		createdAt: new Date(Date.now() - ("inr" in s ? 39 - i : 40 + i) * 3_600_000).toISOString(),
 		updatedAt: now,
 		storeId: "local",
 		variants: sizeValues.map((value) => ({
@@ -425,14 +441,6 @@ const collections = [
 	{ id: "col-new", name: "New In", slug: "new-in", productIds: ["prod-1", "prod-2", "prod-3"] },
 	{ id: "col-bridal", name: "Bridal Pret", slug: "bridal-pret", productIds: ["prod-3", "prod-6"] },
 	{ id: "col-noir", name: "Evening Noir", slug: "evening-noir", productIds: ["prod-4", "prod-2"] },
-	{
-		id: "col-golden-hour",
-		name: "The Golden Hour Collection",
-		slug: "golden-hour",
-		description:
-			"Sculpted in pure double-faced georgette silk and metallic gold zardozi for intimate ceremonies and receptions.",
-		productIds: ["prod-3", "prod-6", "prod-2", "prod-5"],
-	},
 ].map(({ productIds, ...c }) => ({
 	description: null as string | null,
 	...c,
@@ -463,7 +471,7 @@ const me = {
 		subdomain: "rinaz-studio",
 		domain: null,
 		domainVerified: false,
-		currency: "USD",
+		currency: CURRENCY,
 		locale: "en-US",
 		taxBehavior: "inclusive" as const,
 		published: true,

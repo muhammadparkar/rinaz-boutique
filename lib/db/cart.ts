@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
 import type { Cart } from "@/app/cart/cart-math";
+import { CURRENCY } from "@/lib/constants";
 import { getDb } from "@/lib/db";
 import { databaseCatalog } from "@/lib/db/catalog";
 import { cartItems, carts, prices, products, variants } from "@/lib/db/schema";
@@ -31,7 +32,7 @@ export async function getStoredCart(token: string): Promise<Cart | null> {
 		.from(cartItems)
 		.innerJoin(variants, eq(cartItems.variantId, variants.id))
 		.innerJoin(products, eq(variants.productId, products.id))
-		.innerJoin(prices, and(eq(prices.variantId, variants.id), eq(prices.currency, "USD")))
+		.innerJoin(prices, and(eq(prices.variantId, variants.id), eq(prices.currency, CURRENCY)))
 		.where(and(eq(cartItems.cartId, cart.id), eq(products.status, "active"), eq(variants.active, true)));
 	const lineItems = await Promise.all(
 		lines.map(async (line) => {
@@ -82,7 +83,7 @@ export async function upsertStoredCart(input: {
 		token = randomBytes(32).toString("hex");
 		const [created] = await db
 			.insert(carts)
-			.values({ accessTokenHash: hashToken(token), currency: "USD" })
+			.values({ accessTokenHash: hashToken(token), currency: CURRENCY })
 			.returning({ id: carts.id });
 		cart = created ?? null;
 	}

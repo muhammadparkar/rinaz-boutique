@@ -2,6 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { getPublishedSnapshot } from "@/lib/admin/workspace";
 import type { CommerceAdapter } from "@/lib/commerce-types";
+import { CURRENCY } from "@/lib/constants";
 import { getDb } from "@/lib/db";
 import { prices, products, variants } from "@/lib/db/schema";
 import { mockCommerce } from "@/lib/mock-store";
@@ -28,7 +29,7 @@ async function catalog() {
 			})
 			.from(products)
 			.innerJoin(variants, eq(variants.productId, products.id))
-			.innerJoin(prices, and(eq(prices.variantId, variants.id), eq(prices.currency, "USD"))),
+			.innerJoin(prices, and(eq(prices.variantId, variants.id), eq(prices.currency, CURRENCY))),
 	]);
 	const displayProducts = await Promise.all(
 		base.data.map((product) => mockCommerce.productGet({ idOrSlug: product.id })),

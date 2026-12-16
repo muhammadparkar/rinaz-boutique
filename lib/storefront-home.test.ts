@@ -6,11 +6,10 @@ const { snapshot } = await getAdminSeed();
 
 test("storefront and CMS use identical homepage order and category rails", () => {
 	const items = storefrontHome(snapshot, snapshot.products);
-	expect(items.slice(0, 6).map((item) => item.id)).toEqual([
+	expect(items.slice(0, 5).map((item) => item.id)).toEqual([
 		"hero",
 		"bestsellers",
 		"category-haute-abayas",
-		"golden-hour",
 		"category-pakistani-couture",
 		"category-fine-jewelry",
 	]);
