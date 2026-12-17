@@ -862,10 +862,12 @@ export function Products() {
 												className="h-16 w-12 shrink-0 rounded object-cover"
 												sizes="48px"
 											/>
-											<div>
+											{/* Long names end in "…" instead of running into the next column. */}
+											<div className="min-w-0 max-w-[12rem] sm:max-w-xs lg:max-w-md">
 												<button
 													type="button"
-													className="text-left font-medium hover:underline"
+													title={p.name}
+													className="block w-full truncate text-left font-medium hover:underline"
 													onClick={() => openEditor(p)}
 												>
 													{p.name}
