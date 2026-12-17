@@ -2,18 +2,38 @@
 import { Archive, PencilSimple } from "@phosphor-icons/react";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Plus, Search } from "@/components/admin/preset-icons";
+import {
+	ArrowLeft,
+	FileStack,
+	FlaskConical,
+	Globe,
+	Plus,
+	Save,
+	Search,
+} from "@/components/admin/preset-icons";
 import { Button } from "@/components/admin/ui/button";
+import { Checkbox } from "@/components/admin/ui/checkbox";
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+} from "@/components/admin/ui/dialog";
 import { Input } from "@/components/admin/ui/input";
 import { Label } from "@/components/admin/ui/label";
 import { Switch } from "@/components/admin/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/admin/ui/table";
 import type { Category, DemoState, Product, Variant } from "@/lib/admin/model";
-import { CURRENCY, LOCALE } from "@/lib/constants";
+import { contentFromDetails } from "@/lib/admin/product-details";
+import { CURRENCY, LOCALE, PLACEHOLDER_IMAGE } from "@/lib/constants";
 import { formatMoney, toMinor as toPaise, toMajor as toRupees } from "@/lib/money";
+import { slugify } from "@/lib/utils";
 import { ActionButton } from "./motion";
-import { IconButton, StatusBadge } from "./operations/components/ui";
+import { Badge, IconButton, StatusBadge } from "./operations/components/ui";
 import { useAdmin } from "./provider";
+import { RichTextEditor } from "./rich-text-editor";
 import {
 	AdminImage,
 	Confirm,
@@ -23,6 +43,7 @@ import {
 	MediaPicker,
 	PageHeading,
 	SelectField,
+	SlugField,
 } from "./shared";
 
 const money = (amount: string) => formatMoney({ amount, currency: CURRENCY, locale: LOCALE });
@@ -86,25 +107,177 @@ export function CatalogPublishBar() {
 	return (
 		<div
 			role="status"
-			className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[18px] bg-ops-warn-soft px-4 py-3"
+			className="mb-5 flex items-center justify-between gap-3 rounded-[18px] bg-ops-warn-soft py-2.5 pr-2.5 pl-4 sm:flex-wrap sm:py-3 sm:pr-3"
 		>
-			<p className="text-sm text-ops-ink">
-				Not live yet: {parts.join(", ")}. The storefront updates when you publish.
+			<p className="min-w-0 text-sm text-ops-ink">
+				<span className="sm:hidden">
+					{count} {count === 1 ? "change" : "changes"} not live yet
+				</span>
+				<span className="hidden sm:inline">
+					Not live yet: {parts.join(", ")}. The storefront updates when you publish.
+				</span>
 			</p>
 			{role === "Owner" ? (
 				<ActionButton
+					variant="publish"
 					onAction={() =>
 						confirmImages(changed)
 							? commit(publishCatalogDraft(state), `Published ${count} catalog changes`, "catalog")
 							: false
 					}
 				>
-					Publish catalog changes ({count})
+					<span className="sm:hidden">Publish ({count})</span>
+					<span className="hidden sm:inline">Publish catalog changes ({count})</span>
 				</ActionButton>
 			) : (
 				<span className="text-xs text-muted-foreground">Waiting for an Owner to publish</span>
 			)}
 		</div>
+	);
+}
+
+// Publishing a hidden ("draft") product means putting it on the store, so it goes live as published.
+const goLive = (p: Product): Product => (p.status === "draft" ? { ...p, status: "published" } : p);
+
+/** Publishes only the chosen pending products: edits and additions go live, chosen deletions leave. */
+export const publishSelected = (state: DemoState, ids: string[]): DemoState => {
+	const { changed, removed } = catalogChanges(state);
+	const live = changed.filter((p) => ids.includes(p.id)).map(goLive);
+	const next = publishProducts(
+		{
+			...state,
+			draft: {
+				...state.draft,
+				products: state.draft.products.map((p) => live.find((l) => l.id === p.id) ?? p),
+			},
+		},
+		live,
+	);
+	const gone = removed.filter((p) => ids.includes(p.id)).map((p) => p.id);
+	return {
+		...next,
+		published: { ...next.published, products: next.published.products.filter((p) => !gone.includes(p.id)) },
+	};
+};
+
+/** "Drafts (n)": pick which pending products to publish, like a drafts folder. */
+function DraftsButton() {
+	const { state, commit, role } = useAdmin();
+	const { changed, removed, categories } = catalogChanges(state);
+	const items = [
+		...changed.map((p) => ({
+			product: p,
+			kind: state.published.products.some((l) => l.id === p.id) ? "Edited" : "New",
+		})),
+		...removed.map((p) => ({ product: p, kind: "Deleted" })),
+	];
+	const [open, setOpen] = useState(false);
+	const [picked, setPicked] = useState<string[]>([]);
+	if (!items.length) return null;
+	const all = picked.length === items.length;
+	const toggle = (id: string) =>
+		setPicked((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
+	return (
+		<Dialog open={open} onOpenChange={setOpen}>
+			<Button
+				variant="outline"
+				onClick={() => {
+					setPicked(items.map((i) => i.product.id));
+					setOpen(true);
+				}}
+			>
+				<FileStack aria-hidden />
+				Drafts
+				<span className="ops-num rounded-full bg-ops-ink px-1.5 text-[11px] leading-5 text-ops-bg">
+					{items.length}
+				</span>
+			</Button>
+			<DialogContent className="admin-workspace max-w-lg">
+				<DialogHeader>
+					<DialogTitle>Drafts</DialogTitle>
+					<DialogDescription>
+						Products saved but not live yet. Choose what to publish; the rest stay as drafts.
+					</DialogDescription>
+				</DialogHeader>
+				<label
+					htmlFor="drafts-all"
+					className="flex items-center gap-3 border-ops-line border-b pb-3 text-sm font-medium"
+				>
+					<Checkbox
+						id="drafts-all"
+						checked={all ? true : picked.length ? "indeterminate" : false}
+						onCheckedChange={() => setPicked(all ? [] : items.map((i) => i.product.id))}
+					/>
+					Select all ({items.length})
+				</label>
+				<ul className="-mx-1 max-h-[50vh] space-y-1 overflow-y-auto px-1">
+					{items.map(({ product, kind }) => (
+						<li key={product.id}>
+							<label
+								htmlFor={`draft-${product.id}`}
+								className="flex cursor-pointer items-center gap-3 rounded-[14px] p-2 hover:bg-ops-surface-2"
+							>
+								<Checkbox
+									id={`draft-${product.id}`}
+									checked={picked.includes(product.id)}
+									onCheckedChange={() => toggle(product.id)}
+								/>
+								<AdminImage
+									src={product.images[0] ?? PLACEHOLDER_IMAGE}
+									alt=""
+									sizes="40px"
+									className="h-12 w-9 flex-none rounded-lg object-cover"
+								/>
+								<span className="min-w-0 flex-1">
+									<span className="block truncate text-sm font-medium">
+										{product.name || "Untitled product"}
+									</span>
+									<span className="block text-xs text-muted-foreground">
+										{kind === "Deleted"
+											? "Will be removed from the store"
+											: product.status === "draft"
+												? "Hidden now; publishing shows it on the store"
+												: "Changes will go live"}
+									</span>
+								</span>
+								<Badge tone={kind === "New" ? "ok" : kind === "Deleted" ? "bad" : "warn"}>{kind}</Badge>
+							</label>
+						</li>
+					))}
+				</ul>
+				{categories && (
+					<p className="text-xs text-muted-foreground">
+						Category changes are published along with any selection.
+					</p>
+				)}
+				<DialogFooter>
+					<Button variant="outline" onClick={() => setOpen(false)}>
+						Cancel
+					</Button>
+					{role === "Owner" ? (
+						<ActionButton
+							variant="publish"
+							disabled={!picked.length}
+							onAction={async () => {
+								const chosen = changed.filter((p) => picked.includes(p.id)).map(goLive);
+								if (!confirmImages(chosen)) return false;
+								const ok = await commit(
+									publishSelected(state, picked),
+									`Published ${picked.length} ${picked.length === 1 ? "draft" : "drafts"}`,
+									"catalog",
+								);
+								if (ok) window.setTimeout(() => setOpen(false), 650);
+								return ok;
+							}}
+						>
+							Publish selected ({picked.length})
+						</ActionButton>
+					) : (
+						<span className="self-center text-xs text-muted-foreground">Waiting for an Owner to publish</span>
+					)}
+				</DialogFooter>
+			</DialogContent>
+		</Dialog>
 	);
 }
 
@@ -121,7 +294,7 @@ const confirmImages = (products: Product[]) => {
 	return (
 		!bare.length ||
 		window.confirm(
-			`${bare.map((p) => p.name).join(", ")} ${bare.length === 1 ? "has" : "have"} no images and will show blank on the storefront. Publish anyway?`,
+			`${bare.map((p) => p.name).join(", ")} ${bare.length === 1 ? "has" : "have"} no photos yet and will show the RINAZ placeholder image on the storefront. Publish anyway?`,
 		)
 	);
 };
@@ -129,6 +302,11 @@ const confirmImages = (products: Product[]) => {
 function ProductEditor({ original, onClose }: { original: Product; onClose: () => void }) {
 	const { state, commit, setDirty, dirty, role } = useAdmin();
 	const [product, setProduct] = useState(original);
+	const productLive = state.published.products.some((p) => p.id === original.id);
+	// The address follows the name until it is live or someone sets it by hand.
+	const [slugFollows, setSlugFollows] = useState(
+		!productLive && (original.slug === "" || original.slug === slugify(original.name)),
+	);
 	// null = picker closed; -1 = add a new image; n = replace image n.
 	const [picking, setPicking] = useState<number | null>(null);
 	const edit = (next: Product) => {
@@ -145,13 +323,63 @@ function ProductEditor({ original, onClose }: { original: Product; onClose: () =
 		),
 	);
 	const shared = product.variants[0];
+	const isNew = !state.draft.products.some((p) => p.id === original.id);
+	// Remounts the editor when Load sample replaces the details from outside it.
+	const [detailsKey, setDetailsKey] = useState(0);
+	// Testing aid: fills a new product with made-up details (no image) and two equally priced sizes.
+	const loadSample = () => {
+		const pick = (items: string[]) => items[Math.floor(Math.random() * items.length)] ?? "";
+		const name = [
+			pick(["Ivory", "Emerald", "Rose Gold", "Midnight", "Sage", "Champagne"]),
+			pick(["Embroidered", "Chiffon", "Silk Crepe", "Zari"]),
+			pick(["Abaya", "Kurti Set", "Anarkali", "Kaftan"]),
+		].join(" ");
+		const price = String(Number(pick(["3499", "4250", "5999", "7500"])) * 100);
+		const sku = `TEST-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+		edit({
+			...product,
+			name,
+			// A sample is a fresh product: its address always comes from the sample name.
+			slug: slugify(name),
+			summary: `Sample product for testing: ${name.toLowerCase()} with delicate hand finishing.`,
+			details:
+				contentFromDetails(
+					`Sample product for testing: ${name.toLowerCase()} with delicate hand finishing.`,
+					[
+						{
+							heading: "Craftsmanship",
+							text: "- Hand-finished seams and hems\n- Soft lining for all-day comfort",
+						},
+						{
+							heading: "Composition & Origin",
+							text: "Silk crepe with a cotton-blend lining. Made in India.",
+						},
+					],
+				) ?? undefined,
+			categoryId: state.draft.categories.find((c) => c.active)?.id ?? product.categoryId,
+			variants: ["S", "M"].map((label, i) => ({
+				...newVariant(),
+				sku: `${sku}-${i + 1}`,
+				label,
+				attributes: { Size: label },
+				price,
+				originalPrice: price,
+				stock: 5,
+			})),
+		});
+		setSamePrice(true);
+		setSlugFollows(true);
+		setDetailsKey((k) => k + 1);
+	};
 	const priceAll = (patch: Pick<Variant, "price"> | Pick<Variant, "originalPrice">) =>
 		edit({ ...product, variants: product.variants.map((v) => withPrice(v, patch)) });
-	const close = () => {
-		if (!dirty || window.confirm("Discard unsaved product edits?")) {
-			setDirty(false);
-			onClose();
-		}
+	// Back with unsaved edits asks first: keep editing, discard, or save as a draft.
+	const [leaving, setLeaving] = useState(false);
+	const close = () => (dirty ? setLeaving(true) : onClose());
+	const discard = () => {
+		setDirty(false);
+		setLeaving(false);
+		onClose();
 	};
 	const save = async (publish = false) => {
 		if (publish && !confirmImages([product])) return false;
@@ -175,8 +403,17 @@ function ProductEditor({ original, onClose }: { original: Product; onClose: () =
 			draft: { ...state.draft, products },
 			adjustments: [...changes, ...state.adjustments],
 		};
+		const live = goLive(product);
 		const ok = await commit(
-			publish ? publishProducts(drafted, [product]) : drafted,
+			publish
+				? publishProducts(
+						{
+							...drafted,
+							draft: { ...drafted.draft, products: products.map((p) => (p.id === live.id ? live : p)) },
+						},
+						[live],
+					)
+				: drafted,
 			publish ? `Published ${product.name || "product"}` : "Product draft saved",
 			"catalog",
 		);
@@ -194,25 +431,99 @@ function ProductEditor({ original, onClose }: { original: Product; onClose: () =
 						: "Your changes are saved as a draft. An Owner publishes them to the storefront."
 				}
 			>
-				<Button variant="outline" onClick={close}>
-					<ArrowLeft />
-					Back
-				</Button>
-				<ActionButton variant={role === "Owner" ? "outline" : "primary"} onAction={() => save()}>
-					Save draft
-				</ActionButton>
-				{role === "Owner" && <ActionButton onAction={() => save(true)}>Save &amp; publish</ActionButton>}
+				{/* Phones: Back and Load sample on one row, the two saves sharing the row below. */}
+				<div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+					<div className="flex items-center justify-between gap-2">
+						<Button variant="ghost" onClick={close}>
+							<ArrowLeft />
+							Back
+						</Button>
+						{isNew && (
+							<Button
+								variant="ghost"
+								onClick={loadSample}
+								className="border border-ops-line-strong border-dashed text-ops-muted"
+							>
+								<FlaskConical />
+								Load sample
+							</Button>
+						)}
+					</div>
+					<div className="grid grid-cols-[repeat(auto-fit,minmax(0,1fr))] gap-2 sm:flex">
+						<ActionButton
+							variant={role === "Owner" ? "outline" : "primary"}
+							onAction={() => save()}
+							className="max-sm:w-full"
+						>
+							<Save className="size-4" aria-hidden />
+							Save draft
+						</ActionButton>
+						{role === "Owner" && (
+							<ActionButton variant="publish" onAction={() => save(true)} className="max-sm:w-full">
+								<Globe className="size-4" aria-hidden />
+								Save &amp; publish
+							</ActionButton>
+						)}
+					</div>
+				</div>
 			</PageHeading>
+			<Dialog open={leaving} onOpenChange={setLeaving}>
+				<DialogContent className="admin-workspace max-w-md">
+					<DialogHeader>
+						<DialogTitle>Save changes before leaving?</DialogTitle>
+						<DialogDescription>
+							{product.name || "This product"} has unsaved edits. Discarding them can't be undone.
+						</DialogDescription>
+					</DialogHeader>
+					{/* Phones: full-width stack, main action first. Larger screens: Keep editing left, the rest right. */}
+					<DialogFooter className="flex-col gap-2 sm:flex-row sm:justify-between">
+						<Button
+							variant="outline"
+							onClick={() => setLeaving(false)}
+							className="max-sm:order-3 max-sm:w-full"
+						>
+							Keep editing
+						</Button>
+						<div className="flex flex-col gap-2 max-sm:contents sm:flex-row">
+							<Button
+								variant="ghost"
+								onClick={discard}
+								className="bg-ops-bad-soft text-ops-bad hover:bg-ops-bad-soft hover:text-ops-bad hover:brightness-95 max-sm:order-2 max-sm:w-full"
+							>
+								Discard
+							</Button>
+							<ActionButton
+								className="max-sm:order-1 max-sm:w-full"
+								onAction={async () => {
+									const ok = await save();
+									if (!ok) setLeaving(false);
+									return ok;
+								}}
+							>
+								<Save className="size-4" aria-hidden />
+								Save draft
+							</ActionButton>
+						</div>
+					</DialogFooter>
+				</DialogContent>
+			</Dialog>
 			<div className="grid grid-cols-1 gap-8 xl:grid-cols-[1.5fr_1fr]">
 				<section className="space-y-6 rounded-lg border bg-background p-6">
-					<h2 className="text-xl">Product details</h2>
+					<h2 className="text-xl">Product information</h2>
 					<Field
 						label="Product name"
 						value={product.name}
-						onChange={(name) => edit({ ...product, name })}
+						onChange={(name) => edit({ ...product, name, slug: slugFollows ? slugify(name) : product.slug })}
 						required
 					/>
-					<Field label="URL slug" value={product.slug} onChange={(slug) => edit({ ...product, slug })} />
+					<SlugField
+						prefix="/product/"
+						value={product.slug}
+						following={slugFollows}
+						live={productLive}
+						onUnlock={() => setSlugFollows(false)}
+						onChange={(slug) => edit({ ...product, slug })}
+					/>
 					<Field
 						label="Description"
 						value={product.summary}
@@ -295,6 +606,23 @@ function ProductEditor({ original, onClose }: { original: Product; onClose: () =
 					/>
 				</section>
 			</div>
+			<section className="mt-8 space-y-4 rounded-lg border bg-background p-6">
+				<div>
+					<h2 className="text-xl">
+						<label htmlFor="product-details-editor">Product details</label>
+					</h2>
+					<p className="mt-1 text-xs text-muted-foreground">
+						The full write-up shown under "Product details" on the product page. Paste formatted text or use
+						the toolbar; leave it empty to hide the section.
+					</p>
+				</div>
+				<RichTextEditor
+					key={detailsKey}
+					id="product-details-editor"
+					value={product.details}
+					onChange={(details) => edit({ ...product, details })}
+				/>
+			</section>
 			<section className="mt-8 rounded-lg border bg-background p-6">
 				<div className="mb-6 flex flex-wrap items-center justify-between gap-3">
 					<div>
@@ -480,10 +808,14 @@ export function Products() {
 					<Plus />
 					Add product
 				</Button>
+				{/* Phones: Drafts sits beside Add product so the search field keeps the full width. */}
+				<div className="sm:hidden">
+					<DraftsButton />
+				</div>
 			</PageHeading>
 			<CatalogPublishBar />
 			<div className="mb-5 flex flex-wrap items-end gap-4">
-				<div className="max-w-sm flex-1 space-y-2">
+				<div className="min-w-[min(100%,14rem)] flex-1 space-y-2 sm:max-w-sm">
 					<Label htmlFor="product-search">Search</Label>
 					<div className="relative">
 						<Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
@@ -502,6 +834,9 @@ export function Products() {
 					onChange={setStatus}
 					options={[{ value: "all", label: "All products" }, ...STATUS_OPTIONS]}
 				/>
+				<div className="ml-auto hidden sm:block">
+					<DraftsButton />
+				</div>
 			</div>
 			{filtered.length ? (
 				<div className="overflow-hidden rounded-lg border bg-background">
@@ -522,7 +857,7 @@ export function Products() {
 									<TableCell>
 										<div className="flex min-w-56 items-center gap-3">
 											<AdminImage
-												src={p.images[0] || ""}
+												src={p.images[0] || PLACEHOLDER_IMAGE}
 												alt={p.name}
 												className="h-16 w-12 shrink-0 rounded object-cover"
 												sizes="48px"
@@ -638,6 +973,10 @@ export function Products() {
 function CategoryEditor({ original, onClose }: { original: Category; onClose: () => void }) {
 	const { state, commit, setDirty, dirty } = useAdmin();
 	const [category, setCategory] = useState(original);
+	const categoryLive = state.published.categories.some((c) => c.id === original.id);
+	const [slugFollows, setSlugFollows] = useState(
+		!categoryLive && (original.slug === "" || original.slug === slugify(original.name)),
+	);
 	const edit = (patch: Partial<Category>) => {
 		setCategory({ ...category, ...patch });
 		setDirty(true);
@@ -684,8 +1023,19 @@ function CategoryEditor({ original, onClose }: { original: Category; onClose: ()
 				</Button>
 			</PageHeading>
 			<div className="max-w-2xl space-y-6 rounded-lg border bg-background p-6">
-				<Field label="Category name" value={category.name} onChange={(name) => edit({ name })} />
-				<Field label="URL slug" value={category.slug} onChange={(slug) => edit({ slug })} />
+				<Field
+					label="Category name"
+					value={category.name}
+					onChange={(name) => edit({ name, slug: slugFollows ? slugify(name) : category.slug })}
+				/>
+				<SlugField
+					prefix="/category/"
+					value={category.slug}
+					following={slugFollows}
+					live={categoryLive}
+					onUnlock={() => setSlugFollows(false)}
+					onChange={(slug) => edit({ slug })}
+				/>
 				<SelectField
 					label="Parent category"
 					value={category.parentId || ""}

@@ -72,6 +72,52 @@ export function Field({
 		</div>
 	);
 }
+/**
+ * Web address (slug) that follows the name. It stays grey until clicked; once something is live its
+ * address no longer follows the name, because shared links would break.
+ */
+export function SlugField({
+	prefix,
+	value,
+	following,
+	live,
+	onChange,
+	onUnlock,
+}: {
+	prefix: string;
+	value: string;
+	following: boolean;
+	live: boolean;
+	onChange: (slug: string) => void;
+	onUnlock: () => void;
+}) {
+	const id = useId();
+	const hint = following
+		? "Made from the name automatically. Click to change it."
+		: live
+			? "This is live: changing it breaks links people already have."
+			: "Lowercase letters, numbers and hyphens.";
+	return (
+		<div className="space-y-2">
+			<Label htmlFor={id}>Web address</Label>
+			<div className="flex min-w-0 items-center gap-1.5">
+				<span className="shrink-0 text-[13px] text-ops-faint">{prefix}</span>
+				<Input
+					id={id}
+					value={value}
+					readOnly={following}
+					aria-describedby={`${id}-hint`}
+					className={cn(following && "cursor-pointer text-ops-muted opacity-70")}
+					onClick={following ? onUnlock : undefined}
+					onChange={(e) => onChange(e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, "-"))}
+				/>
+			</div>
+			<p id={`${id}-hint`} className="text-xs text-muted-foreground">
+				{hint}
+			</p>
+		</div>
+	);
+}
 type DropdownProps = {
 	id?: string;
 	label: string;
@@ -286,6 +332,47 @@ export function MediaPicker({
 }
 
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif"];
+const MAX_BYTES = 768 * 1024;
+
+/**
+ * Phone photos run 2–5 MB; the server stores images up to 768 KB. Anything larger (or in a format
+ * the server rejects, like HEIC) is redrawn in the browser at up to 1600px and re-encoded until it
+ * fits. WebP keeps transparency; browsers that cannot encode WebP fall back to JPEG on white.
+ */
+async function shrinkImage(file: File) {
+	if (IMAGE_TYPES.includes(file.type) && file.size <= MAX_BYTES) return file;
+	const bitmap = await createImageBitmap(file).catch(() => null);
+	if (!bitmap) throw new Error("This image format can't be read. Upload a JPEG, PNG or WebP.");
+	const steps = [
+		[1600, 0.82],
+		[1400, 0.75],
+		[1200, 0.7],
+		[1000, 0.62],
+	] as const;
+	for (const [edge, quality] of steps) {
+		const scale = Math.min(1, edge / Math.max(bitmap.width, bitmap.height));
+		const canvas = document.createElement("canvas");
+		canvas.width = Math.round(bitmap.width * scale);
+		canvas.height = Math.round(bitmap.height * scale);
+		const context = canvas.getContext("2d");
+		if (!context) break;
+		const encode = (type: string) =>
+			new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, quality));
+		context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+		let blob = await encode("image/webp");
+		if (blob?.type !== "image/webp") {
+			context.globalCompositeOperation = "destination-over";
+			context.fillStyle = "#fff";
+			context.fillRect(0, 0, canvas.width, canvas.height);
+			blob = await encode("image/jpeg");
+		}
+		if (blob && blob.size <= MAX_BYTES) {
+			const name = `${file.name.replace(/\.[^.]+$/, "") || "image"}.${blob.type === "image/webp" ? "webp" : "jpg"}`;
+			return new File([blob], name, { type: blob.type });
+		}
+	}
+	throw new Error("This image is too detailed to shrink under 768 KB. Try a smaller photo.");
+}
 
 /** Uploads an image to shared storage and adds it to the media library. Returns the new src. */
 export function useMediaUpload() {
@@ -293,14 +380,14 @@ export function useMediaUpload() {
 	const [busy, setBusy] = useState(false);
 	const upload = async (file?: File) => {
 		if (!file) return null;
-		if (!IMAGE_TYPES.includes(file.type) || file.size > 768 * 1024) {
-			toast.error("Upload a JPEG, PNG, WebP, AVIF, or GIF up to 768 KB.");
+		if (!file.type.startsWith("image/")) {
+			toast.error("Upload an image file (JPEG, PNG, WebP, AVIF, GIF or HEIC).");
 			return null;
 		}
 		setBusy(true);
 		try {
 			const form = new FormData();
-			form.set("file", file);
+			form.set("file", await shrinkImage(file));
 			const result = await uploadMedia(form);
 			if (!result.success) throw new Error(result.error);
 			const saved = await commit(
@@ -344,7 +431,9 @@ export function ImagePickerDialog({
 			<DialogContent className="max-h-[85vh] overflow-hidden sm:max-w-3xl">
 				<DialogHeader>
 					<DialogTitle>{title}</DialogTitle>
-					<DialogDescription>Pick from your library or upload a new image (up to 768 KB).</DialogDescription>
+					<DialogDescription>
+						Pick from your library or upload a new image. Large photos are resized automatically.
+					</DialogDescription>
 				</DialogHeader>
 				<div className="flex flex-wrap items-center gap-3">
 					<Input
@@ -359,7 +448,7 @@ export function ImagePickerDialog({
 							{busy ? "Uploading…" : "Upload new image"}
 							<input
 								type="file"
-								accept={IMAGE_TYPES.join(",")}
+								accept="image/*"
 								className="sr-only"
 								disabled={busy}
 								onChange={async (e) => {

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AdminProvider } from "@/components/admin/provider";
+import { AdminShellSkeleton } from "@/components/admin/skeleton";
 import type { Role } from "@/lib/admin/model";
 
 import { getAdminSeed } from "@/lib/admin/seed";
@@ -31,7 +32,7 @@ async function StaffOnly({ children }: { children: React.ReactNode }) {
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
 	return (
-		<Suspense fallback={<p className="p-8">Checking staff access…</p>}>
+		<Suspense fallback={<AdminShellSkeleton />}>
 			<StaffOnly>{children}</StaffOnly>
 		</Suspense>
 	);

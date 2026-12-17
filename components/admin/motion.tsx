@@ -109,7 +109,8 @@ export function ActionButton({
 	/** Resolve to `false` to signal failure; anything else counts as success. */
 	onAction: () => unknown;
 	children: ReactNode;
-	variant?: "primary" | "outline";
+	/** publish = solid green: the action that puts something live on the storefront. */
+	variant?: "primary" | "outline" | "publish";
 	className?: string;
 	disabled?: boolean;
 }) {
@@ -135,12 +136,14 @@ export function ActionButton({
 				"relative inline-flex h-10 items-center justify-center gap-[7px] overflow-hidden rounded-full text-[13.5px] font-semibold whitespace-nowrap transition-colors duration-300 disabled:cursor-default",
 				compact ? "w-10 px-0" : "px-4",
 				phase === "done"
-					? "bg-ops-ok text-white"
+					? "bg-ops-ok text-white dark:text-ops-bg"
 					: phase === "failed"
 						? "bg-ops-bad text-white"
-						: variant === "primary"
-							? "bg-ops-primary text-ops-primary-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] hover:bg-[color-mix(in_srgb,var(--ops-primary)_84%,var(--ops-muted))]"
-							: "bg-[var(--cb-glass-2)] text-ops-ink shadow-[inset_0_0_0_1px_var(--ops-line-strong)] hover:bg-[var(--cb-glass-3)]",
+						: variant === "publish"
+							? "bg-ops-ok text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] hover:brightness-110 dark:text-ops-bg dark:hover:brightness-95"
+							: variant === "primary"
+								? "bg-ops-primary text-ops-primary-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] hover:bg-[color-mix(in_srgb,var(--ops-primary)_84%,var(--ops-muted))]"
+								: "bg-[var(--cb-glass-2)] text-ops-ink shadow-[inset_0_0_0_1px_var(--ops-line-strong)] hover:bg-[var(--cb-glass-3)]",
 				className,
 			)}
 		>

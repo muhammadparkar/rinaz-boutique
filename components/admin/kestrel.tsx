@@ -57,7 +57,9 @@ export function PageHead({
 				</div>
 				{sub && <p className="mt-1.5 max-w-[60ch] text-[14px] text-ops-muted">{sub}</p>}
 			</div>
-			{children && <div className="flex max-w-full flex-wrap items-center gap-2">{children}</div>}
+			{children && (
+				<div className="flex max-w-full flex-wrap items-center gap-2 max-sm:w-full">{children}</div>
+			)}
 		</Land>
 	);
 }

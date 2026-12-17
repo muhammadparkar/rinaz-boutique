@@ -1,5 +1,7 @@
+import type { JSONContent } from "@/lib/commerce-types";
 import { type HeroPanel, heroSchema } from "@/lib/sections/hero";
 import type { HeroSlide } from "@/lib/storefront-content";
+import { assertRichText, contentFromDetails, type DetailSection } from "./product-details";
 
 export const roles = ["Owner", "Editor", "Catalog Manager", "Operations"] as const;
 export type Role = (typeof roles)[number];
@@ -27,6 +29,8 @@ export type Product = {
 	status: "published" | "draft" | "archived";
 	images: string[];
 	variants: Variant[];
+	/** Rich text under "Product details" on the product page; see lib/admin/product-details.ts. */
+	details?: JSONContent;
 };
 export type Category = {
 	id: string;
@@ -127,6 +131,7 @@ export function validateSnapshot(snapshot: Snapshot) {
 		)
 			throw new Error("Products need a name, valid slug, category, and at least one variant.");
 		if (p.images.some((src) => !safeImage(src))) throw new Error("Unsupported product image URL.");
+		if (p.details !== undefined) assertRichText(p.details);
 		p.variants.map((v) => {
 			if (
 				!v.sku.trim() ||
@@ -298,6 +303,9 @@ export function isSnapshot(v: unknown): v is Snapshot {
 			(p) =>
 				record(p) &&
 				fields(p, ["id", "name", "slug", "summary", "categoryId"]) &&
+				(p.details === undefined ||
+					record(p.details) ||
+					(Array.isArray(p.details) && p.details.every((d) => fields(d, ["heading", "text"])))) &&
 				["published", "draft", "archived"].includes(String(p.status)) &&
 				strings(p.images) &&
 				Array.isArray(p.variants) &&
@@ -313,7 +321,32 @@ export function isSnapshot(v: unknown): v is Snapshot {
 		)
 	);
 }
-export function parseDemoState(input: unknown): DemoState {
+// Details saved as titled sections (before the rich-text editor) become the same rich text.
+const upgradeDetails = (snapshot: unknown) =>
+	record(snapshot) && Array.isArray(snapshot.products)
+		? {
+				...snapshot,
+				products: snapshot.products.map((p) => {
+					if (!record(p) || !Array.isArray(p.details)) return p;
+					const { details, ...rest } = p;
+					const doc = contentFromDetails(String(p.summary ?? ""), details as DetailSection[]);
+					return doc ? { ...rest, details: doc } : rest;
+				}),
+			}
+		: snapshot;
+
+export function parseDemoState(raw: unknown): DemoState {
+	const input = record(raw)
+		? {
+				...raw,
+				draft: upgradeDetails(raw.draft),
+				published: upgradeDetails(raw.published),
+				...(raw.codeSnapshot === undefined ? {} : { codeSnapshot: upgradeDetails(raw.codeSnapshot) }),
+				websiteVersions: Array.isArray(raw.websiteVersions)
+					? raw.websiteVersions.map((v) => (record(v) ? { ...v, snapshot: upgradeDetails(v.snapshot) } : v))
+					: raw.websiteVersions,
+			}
+		: raw;
 	if (
 		!record(input) ||
 		input.version !== 1 ||

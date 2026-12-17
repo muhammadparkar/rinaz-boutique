@@ -18,3 +18,11 @@ export function isVideoUrl(url: string): boolean {
 export const getProductThumbnail = (urls: string[]): string | undefined => {
 	return urls.find((url) => !isVideoUrl(url));
 };
+
+/** "Ivory & Gold Kurta Set" -> "ivory-and-gold-kurta-set": the URL form of a name. */
+export const slugify = (value: string) =>
+	value
+		.toLowerCase()
+		.replace(/&/g, " and ")
+		.replace(/[^a-z0-9]+/g, "-")
+		.replace(/^-|-$/g, "");

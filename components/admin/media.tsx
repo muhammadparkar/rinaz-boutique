@@ -28,7 +28,7 @@ export function MediaLibrary() {
 					<input
 						aria-label="Upload image"
 						type="file"
-						accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
+						accept="image/*"
 						className="sr-only"
 						disabled={busy}
 						onChange={(e) => {

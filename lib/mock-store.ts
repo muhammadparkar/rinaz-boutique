@@ -8,7 +8,8 @@ import { CURRENCY } from "@/lib/constants";
 
 const now = new Date().toISOString();
 const img = (id: string) => `https://images.unsplash.com/photo-${id}?w=1400&q=80&auto=format&fit=crop`;
-export const PLACEHOLDER_IMAGE = "/products/placeholder.webp";
+
+export { PLACEHOLDER_IMAGE } from "@/lib/constants";
 
 const categories = [
 	{ id: "cat-abayas", name: "Abayas", slug: "haute-abayas", image: img("1760083545495-b297b1690672") },

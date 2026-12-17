@@ -2,7 +2,6 @@
 
 import {
 	ArrowUpRight,
-	Ellipsis,
 	Eye,
 	LogOut,
 	Moon,
@@ -141,8 +140,11 @@ function Breadcrumb() {
 	);
 }
 
-/** Phone and tablet: the first four sections in a tab bar, everything else behind More. */
-function TabBar({ onMore, moreOpen }: { onMore: () => void; moreOpen: boolean }) {
+/**
+ * Phone and tablet: a floating pill with the first four sections as icons. The current one widens to
+ * show its name; every other section is in the menu sheet (the header's menu button).
+ */
+function TabBar() {
 	const path = usePathname();
 	const groups = useVisibleGroups().slice(0, 4);
 	const uid = useId();
@@ -150,61 +152,48 @@ function TabBar({ onMore, moreOpen }: { onMore: () => void; moreOpen: boolean })
 		"children" in g ? g.children[0].href : "href" in g ? g.href : "/admin";
 	const isOn = (g: (typeof groups)[number]) =>
 		"children" in g ? g.children.some((c) => c.href.split("?")[0] === path) : hrefOf(g) === path;
-	const anyOn = groups.some(isOn);
 	return (
 		<nav
 			aria-label="Main"
-			className="fixed inset-x-0 bottom-0 z-40 border-t border-ops-rail-line bg-ops-rail px-3 pt-2 pb-[max(8px,env(safe-area-inset-bottom))] lg:hidden"
+			className="ks-tabbar pointer-events-none fixed inset-x-0 bottom-[max(14px,env(safe-area-inset-bottom))] z-40 px-4 lg:hidden"
 		>
-			<ul className="mx-auto grid max-w-md grid-cols-5 gap-1">
+			<ul className="pointer-events-auto mx-auto flex w-fit items-center gap-1 rounded-full border border-ops-line bg-[var(--cb-glass)] p-1.5 shadow-ops-float backdrop-blur-xl backdrop-saturate-150">
 				{groups.map((g) => {
 					const on = isOn(g);
 					const Icon = g.icon;
 					return (
-						<li key={g.name}>
+						<motion.li key={g.name} layout transition={SMOOTH}>
 							<Link
 								href={hrefOf(g)}
 								aria-current={on ? "page" : undefined}
+								aria-label={on ? undefined : g.name}
 								className={cn(
-									"relative flex h-12 w-full flex-col items-center justify-center gap-0.5 rounded-[14px] text-[11px] font-semibold transition-colors",
-									on ? "text-ks-brand-ink" : "text-ops-muted",
+									"relative flex h-12 items-center justify-center gap-2 rounded-full text-[13px] font-semibold transition-colors",
+									on ? "px-4 text-ops-bg" : "w-12 text-ops-muted hover:text-ops-ink",
 								)}
 							>
-								{on && !moreOpen && (
+								{on && (
 									<motion.span
 										layoutId={`${uid}-tab`}
-										className="absolute inset-0 rounded-[14px] bg-ks-soft2"
+										className="absolute inset-0 rounded-full bg-ops-ink shadow-[0_8px_18px_-10px_rgb(0_0_0/0.45)]"
 										transition={SMOOTH}
 									/>
 								)}
-								<Icon size={18} strokeWidth={1.8} className="relative" aria-hidden />
-								<span className="relative max-w-full truncate px-1">{g.name}</span>
+								<Icon size={19} strokeWidth={1.8} className="relative flex-none" aria-hidden />
+								{on && (
+									<motion.span
+										className="relative whitespace-nowrap"
+										initial={{ opacity: 0, x: -4 }}
+										animate={{ opacity: 1, x: 0 }}
+										transition={{ duration: 0.2, delay: 0.06 }}
+									>
+										{g.name}
+									</motion.span>
+								)}
 							</Link>
-						</li>
+						</motion.li>
 					);
 				})}
-				<li>
-					<button
-						type="button"
-						aria-haspopup="dialog"
-						aria-expanded={moreOpen}
-						onClick={onMore}
-						className={cn(
-							"relative flex h-12 w-full flex-col items-center justify-center gap-0.5 rounded-[14px] text-[11px] font-semibold transition-colors",
-							moreOpen || !anyOn ? "text-ks-brand-ink" : "text-ops-muted",
-						)}
-					>
-						{(moreOpen || !anyOn) && (
-							<motion.span
-								layoutId={`${uid}-tab`}
-								className="absolute inset-0 rounded-[14px] bg-ks-soft2"
-								transition={SMOOTH}
-							/>
-						)}
-						<Ellipsis size={18} strokeWidth={1.8} className="relative" aria-hidden />
-						<span className="relative">More</span>
-					</button>
-				</li>
 			</ul>
 		</nav>
 	);
@@ -303,13 +292,16 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 				<DropdownMenuSeparator className="my-1" />
 				<DropdownMenuItem
 					className="gap-2.5 rounded-[9px] px-2.5 py-2 text-sm"
-					onClick={() => setProfileOpen(true)}
+					onClick={() => {
+						setMoreOpen(false);
+						setProfileOpen(true);
+					}}
 				>
 					<User className="size-4 text-ops-muted" />
 					View profile
 				</DropdownMenuItem>
 				<DropdownMenuItem asChild className="gap-2.5 rounded-[9px] px-2.5 py-2 text-sm">
-					<Link href="/admin/team">
+					<Link href="/admin/team" onClick={() => setMoreOpen(false)}>
 						<ShieldCheck className="size-4 text-ops-muted" />
 						Roles &amp; permissions
 					</Link>
@@ -373,6 +365,17 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 						<span className="lg:hidden">
 							<Mark size={34} />
 						</span>
+						{/* Phones and tablets: the sidebar lives in a sheet; this opens it (as More does). */}
+						<button
+							type="button"
+							className="ks-icon lg:hidden"
+							aria-label="Open menu"
+							aria-haspopup="dialog"
+							aria-expanded={moreOpen}
+							onClick={() => setMoreOpen(true)}
+						>
+							<PanelLeft size={18} aria-hidden />
+						</button>
 						<TooltipProvider delayDuration={150}>
 							<Tooltip>
 								<TooltipTrigger asChild>
@@ -403,19 +406,20 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 									Preview
 								</Link>
 							</Button>
+							{/* On phones these three move into the menu sheet to leave room for search. */}
 							<a
 								href="/"
 								target="_blank"
 								rel="noopener noreferrer"
-								className="ks-icon"
+								className="ks-icon hidden md:grid"
 								aria-label="Open storefront in a new tab"
 							>
 								<ArrowUpRight size={18} aria-hidden />
 							</a>
-							<Link href="/admin/settings/store" className="ks-icon hidden sm:grid" aria-label="Settings">
+							<Link href="/admin/settings/store" className="ks-icon hidden md:grid" aria-label="Settings">
 								<Settings size={18} aria-hidden />
 							</Link>
-							{profileMenu}
+							<div className="hidden md:block">{profileMenu}</div>
 						</div>
 					</header>
 
@@ -460,7 +464,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 				</div>
 
 				<Suspense fallback={null}>
-					<TabBar onMore={() => setMoreOpen((o) => !o)} moreOpen={moreOpen} />
+					<TabBar />
 				</Suspense>
 				<Sheet open={moreOpen} onOpenChange={setMoreOpen}>
 					<SheetContent side="left" className="admin-workspace w-[280px] bg-ops-rail p-3 text-ops-ink">
@@ -474,9 +478,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 								<Navigation collapsed={false} onNavigate={() => setMoreOpen(false)} />
 							</Suspense>
 						</div>
-						<div className="flex items-center justify-between px-1 pt-2">
+						{/* Phones: account actions sit behind the avatar, so the panel never needs to scroll for them. */}
+						<div className="flex items-center justify-between border-ops-line border-t px-1 pt-2.5">
+							<div className="flex items-center gap-2 md:hidden">
+								{profileMenu}
+								<span className="text-xs text-ops-faint">{role}</span>
+							</div>
+							<span className="hidden text-xs text-ops-faint md:inline">{role}</span>
 							<ThemeSegment />
-							<span className="text-xs text-ops-faint">{role}</span>
 						</div>
 					</SheetContent>
 				</Sheet>

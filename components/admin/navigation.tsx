@@ -13,6 +13,7 @@ import {
 	ShoppingBag,
 	Star,
 	Users,
+	X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
@@ -331,17 +332,20 @@ export function AdminSearch() {
 		setOpen(false);
 		setQuery("");
 	};
-	// Search expand: the icon widens into a field in place; results drop below it.
+	// Search expand: the icon widens into a field in place; results drop below it. On a phone there is no
+	// room beside the other header buttons, so the open search covers the whole top bar instead.
+	// (`open` is false on the server, so reading the viewport here cannot cause a hydration mismatch.)
+	const narrow = open && window.matchMedia("(max-width: 639px)").matches;
 	return (
 		<search
-			className="relative"
+			className={cn("relative", narrow && "fixed inset-x-3 top-3.5 z-50")}
 			onBlur={(event) => {
 				if (!event.currentTarget.contains(event.relatedTarget as Node | null)) close();
 			}}
 		>
 			<motion.div
 				initial={false}
-				animate={{ width: open ? 300 : 36 }}
+				animate={{ width: narrow ? "100%" : open ? 300 : 36 }}
 				transition={{ type: "spring", bounce: 0, duration: 0.26 }}
 				className={cn(
 					"flex h-9 items-center overflow-hidden rounded-full border bg-ops-surface",
@@ -369,6 +373,16 @@ export function AdminSearch() {
 						className="h-full min-w-0 flex-1 bg-transparent pr-3 text-sm outline-none placeholder:text-ops-faint"
 					/>
 				)}
+				{narrow && (
+					<button
+						type="button"
+						aria-label="Close search"
+						onClick={close}
+						className="grid size-9 flex-none place-items-center text-ops-muted hover:text-ops-ink"
+					>
+						<X className="size-4" />
+					</button>
+				)}
 			</motion.div>
 			<AnimatePresence>
 				{open && (
@@ -377,7 +391,10 @@ export function AdminSearch() {
 						animate={{ opacity: 1, y: 0, scale: 1 }}
 						exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.12 } }}
 						transition={{ duration: 0.24, ease: EASE }}
-						className="absolute top-[calc(100%+6px)] right-0 z-50 max-h-80 w-[300px] origin-top-right overflow-y-auto rounded-[14px] border border-ops-line bg-ops-surface p-1.5 shadow-ops-float"
+						className={cn(
+							"absolute top-[calc(100%+6px)] right-0 z-50 max-h-80 origin-top-right overflow-y-auto rounded-[14px] border border-ops-line bg-ops-surface p-1.5 shadow-ops-float",
+							narrow ? "left-0 max-h-[50dvh]" : "w-[300px]",
+						)}
 					>
 						{results.map((result) => (
 							<Link

@@ -18,6 +18,7 @@ export async function getAdminSeed() {
 		categoryId: p.category?.id || "cat-abayas",
 		status: "published",
 		images: p.images,
+		...(p.content ? { details: p.content } : {}),
 		variants: p.variants.map((v, index) => ({
 			id: v.id,
 			sku: `${v.sku || p.slug}-${index + 1}`,

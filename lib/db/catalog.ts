@@ -1,8 +1,9 @@
 import { and, eq } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
+import { isBlankDoc } from "@/lib/admin/product-details";
 import { getPublishedSnapshot } from "@/lib/admin/workspace";
 import type { CommerceAdapter } from "@/lib/commerce-types";
-import { CURRENCY } from "@/lib/constants";
+import { CURRENCY, PLACEHOLDER_IMAGE } from "@/lib/constants";
 import { getDb } from "@/lib/db";
 import { prices, products, variants } from "@/lib/db/schema";
 import { mockCommerce } from "@/lib/mock-store";
@@ -106,8 +107,15 @@ async function catalog() {
 			{
 				...product,
 				id: published.id,
-				images: published.images,
-				content: original?.content ?? null,
+				// A product published before its photos are added shows the RINAZ placeholder, not a blank tile.
+				images: published.images.length ? published.images : [PLACEHOLDER_IMAGE],
+				// CMS-edited details win; older snapshots without them keep the code-defined text.
+				content:
+					published.details === undefined
+						? (original?.content ?? null)
+						: isBlankDoc(published.details)
+							? null
+							: published.details,
 				categoryId: published.categoryId,
 				category: category
 					? {

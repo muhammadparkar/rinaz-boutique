@@ -229,14 +229,19 @@ body:has(.admin-workspace) {
 
 /* ---------------------------------------------------------------- Kestrel components */
 .admin-workspace :focus-visible { outline: none; box-shadow: 0 0 0 2px var(--ops-surface), 0 0 0 4px var(--ks-brand); }
+/* The header search shows focus on its pill border; a ring on the field inside drew stray bars. */
+.admin-workspace search input:focus-visible { box-shadow: none; }
 .ks-card { position: relative; min-width: 0; border-radius: 22px; padding: 20px; border: 1px solid transparent; }
 .ks-title { font-size: 1.125rem; font-weight: 600; letter-spacing: -0.01em; }
-.ks-icon {
-  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px; color: var(--ops-muted);
-  transition: background 0.18s, color 0.18s, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+/* In the components layer so utilities such as `hidden lg:grid` can still hide or show it. */
+@layer components {
+  .ks-icon {
+    display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px; color: var(--ops-muted);
+    transition: background 0.18s, color 0.18s, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ks-icon:hover { background: var(--ops-sunken); color: var(--ops-ink); }
+  .ks-icon:active { transform: scale(0.94); }
 }
-.ks-icon:hover { background: var(--ops-sunken); color: var(--ops-ink); }
-.ks-icon:active { transform: scale(0.94); }
 .ks-live { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ops-ok); letter-spacing: 0.02em; }
 .ks-live i { position: relative; width: 7px; height: 7px; border-radius: 50%; background: var(--ops-ok); }
 .ks-live i::after {
@@ -270,7 +275,9 @@ body:has(.admin-workspace) {
 :where(.admin-workspace, .admin-content-theme) [data-slot="switch"][data-size="sm"] {
   --track-w: 32px; --track-h: 20px; --knob: 14px; --stretch: 5px;
 }
-:where(.admin-workspace, .admin-content-theme) [data-slot="switch"][data-state="checked"] { background: var(--ks-brand); }
+/* On is green (the iOS convention): a mono "on" track sat too close to the white knob in dark mode. */
+:where(.admin-workspace, .admin-content-theme) [data-slot="switch"][data-state="checked"] { background: #2fa760; }
+.dark :where(.admin-workspace, .admin-content-theme) [data-slot="switch"][data-state="checked"] { background: #30b860; }
 :where(.admin-workspace, .admin-content-theme) [data-slot="switch-thumb"] {
   position: absolute; top: 3px; left: 3px; width: var(--knob); height: var(--knob); border-radius: 999px;
   background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
@@ -398,3 +405,9 @@ body:has(.admin-workspace) [data-slot$="-content"] :is(h1, h2, h3) { text-wrap: 
 
 /* Native checkboxes, radios and ranges follow the ink accent, not browser blue. */
 #admin-main, body:has(.admin-workspace) [data-slot$="-content"] { accent-color: var(--ops-ink); }
+
+/* Phones: the floating tab bar would ride up on the keyboard and cover the field being typed in,
+   so it steps aside while any text field has focus and returns when the keyboard closes. */
+body:has(:is(input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="range"], [type="file"]), textarea, select, [contenteditable="true"]):focus) .ks-tabbar {
+  display: none;
+}

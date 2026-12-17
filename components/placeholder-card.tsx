@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { ProductCardDetails } from "@/components/product-card-details";
-import { PLACEHOLDER_IMAGE } from "@/lib/mock-store";
+import { PLACEHOLDER_IMAGE } from "@/lib/constants";
 
 /** Stands in for a product in a section that has none yet, so the layout keeps its shape. */
 export function PlaceholderCard() {
