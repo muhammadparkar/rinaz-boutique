@@ -43,6 +43,29 @@ This project is independent of YNS. Account and checkout are local routes. The o
 - **Always quote paths** with special characters in shell commands: `rg "term" "app/(auth)/login"`
 - **ALL `/checkout` and `/account` links MUST be plain `<a>` tags.** Never use `<Link>` (or any link wrapper) for links into a proxied zone (`/checkout`, `/account`) — a soft RSC navigation into the cross-zone rewrite 500s.
 
+## Admin (CMS) UI
+
+Anything new in `/admin` — a button, dropdown, search bar, input, dialog, table, badge, icon — must
+match the current CMS design (black-and-white Corbel style, Urbanist, pill buttons, 14px-radius
+glass inputs, 22px glass cards). Reuse the existing pieces; never hand-roll a control, restyle one
+inline, or pull a primitive from the storefront's `components/ui/`.
+
+- Primitives: `components/admin/ui/*` (Button, Input, Textarea, Select, Switch, Checkbox, Dialog,
+  Sheet, DropdownMenu, Popover, Table, Badge, Tooltip).
+- Catalog/CMS screens: `components/admin/shared.tsx` (PageHeading, Field, AdminSelect, EmptyState,
+  Confirm, MediaPicker, ImagePickerDialog).
+- Operations screens: `components/admin/operations/components/ui.tsx` (PageHeader, Panel,
+  SearchInput, Select, Tabs, Segmented, Toggle, Badge/StatusBadge, Delta, Pagination, Modal,
+  Drawer, Confirm, EmptyState, `th`/`td`/`tr` table classes).
+- Motion: `components/admin/motion.tsx` — `ActionButton` for async saves/publishes, `HoldButton`
+  for destructive confirms.
+- Icons: lucide via `components/admin/preset-icons.ts` (add the name there and import from it);
+  operations pages use `@phosphor-icons/react`, matching their neighbours. Icon buttons use the
+  Button `icon-sm` size; icons in buttons are `aria-hidden` and sized by the Button.
+- Colours come from the `ops-*`/`ks-*` tokens in `app/admin/admin.css` — no raw hex, no blue.
+  `app/admin/palette.test.ts` must pass in light and dark.
+- If no existing piece fits, add it to the matching file above so the next screen reuses it.
+
 ## Customer accounts
 
 `/account` is local. `lib/account.ts` is the session adapter boundary; currently it reports unavailable. Future authentication must use a defined backend contract and server-enforced authorization. Request-time session reads belong inside an appropriate Suspense boundary, never above cached storefront chrome.

@@ -1,5 +1,6 @@
 import {
 	ArrowLeft,
+	ArrowUp,
 	CaretLeft,
 	CaretRight,
 	CheckCircle,
@@ -23,7 +24,7 @@ import {
 	type TextareaHTMLAttributes,
 	useId,
 } from "react";
-import { Land } from "@/components/admin/kestrel";
+import { Land, RiseTitle } from "@/components/admin/kestrel";
 import { HoldButton } from "@/components/admin/motion";
 import { Link } from "@/components/admin/operations/router";
 import { AdminImage } from "@/components/admin/shared";
@@ -56,6 +57,7 @@ import {
 } from "@/components/admin/ui/sheet";
 import { Switch as ShadSwitch } from "@/components/admin/ui/switch";
 import { Textarea as ShadTextarea } from "@/components/admin/ui/textarea";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/admin/ui/tooltip";
 import { cx, initials } from "../lib/format";
 import { useStore } from "../lib/store";
 
@@ -105,23 +107,38 @@ export function IconButton({
 	...rest
 }: ButtonHTMLAttributes<HTMLButtonElement> & { icon: Icon; label: string; size?: number }) {
 	return (
-		<ShadButton
-			type="button"
-			variant="ghost"
-			size="icon-sm"
-			aria-label={label}
-			title={label}
-			className={className}
-			{...rest}
-		>
-			<I size={size} />
-		</ShadButton>
+		<TooltipProvider delayDuration={150}>
+			<Tooltip>
+				<TooltipTrigger asChild>
+					<ShadButton
+						type="button"
+						variant="ghost"
+						size="icon-sm"
+						aria-label={label}
+						className={className}
+						{...rest}
+					>
+						<I size={size} />
+					</ShadButton>
+				</TooltipTrigger>
+				<TooltipContent>{label}</TooltipContent>
+			</Tooltip>
+		</TooltipProvider>
 	);
 }
 
 /* ---------------- Status marks ---------------- */
 
 export type Tone = "neutral" | "ok" | "warn" | "bad" | "info" | "ink";
+// Corbel status chips: a soft tint per meaning, a round dot in the text colour.
+const TONE: Record<Tone, string> = {
+	neutral: "bg-ops-sunken text-ops-muted",
+	ok: "bg-ops-ok-soft text-ops-ok",
+	warn: "bg-ops-warn-soft text-ops-warn",
+	bad: "bg-ops-bad-soft text-ops-bad",
+	info: "bg-ops-info-soft text-ops-ink",
+	ink: "bg-ops-ink text-ops-bg",
+};
 export function Badge({
 	tone = "neutral",
 	children,
@@ -134,19 +151,8 @@ export function Badge({
 	mark?: boolean;
 }) {
 	return (
-		<ShadBadge
-			variant={
-				tone === "bad"
-					? "destructive"
-					: tone === "ok"
-						? "default"
-						: tone === "neutral"
-							? "outline"
-							: "secondary"
-			}
-			className={className}
-		>
-			{mark && <span aria-hidden className="size-1.5 bg-current" />}
+		<ShadBadge variant="secondary" className={cx(TONE[tone], className)}>
+			{mark && <span aria-hidden className="size-1.5 rounded-full bg-current" />}
 			{children}
 		</ShadBadge>
 	);
@@ -298,7 +304,7 @@ export function StageTape({
 
 // One spec for every form control in the admin: 40px, 9px corners, white, accent focus ring.
 const controlCls =
-	"rounded-[9px] border border-ops-line-strong bg-ops-surface px-3 text-sm text-ops-ink placeholder:text-ops-faint transition-[border-color,box-shadow] duration-200 hover:border-ops-faint focus:border-ks-brand focus:outline-none focus:shadow-[0_0_0_3px_var(--ks-soft2)] disabled:bg-ops-sunken disabled:text-ops-muted aria-[invalid=true]:border-ops-bad";
+	"rounded-[14px] border border-ops-line-strong bg-[var(--cb-glass-2)] px-3 text-sm text-ops-ink placeholder:text-ops-faint transition-[border-color,box-shadow] duration-200 hover:border-ops-faint focus:border-ops-ink focus:outline-none focus:shadow-[inset_0_0_0_0.5px_var(--ops-ink)] disabled:bg-ops-sunken disabled:text-ops-muted aria-[invalid=true]:border-ops-bad";
 
 export function Field({
 	label,
@@ -343,7 +349,7 @@ export const Input = forwardRef<
 		return (
 			<div
 				className={cx(
-					"flex h-10 w-full min-w-0 items-stretch overflow-hidden rounded-[9px] border border-ops-line-strong bg-ops-surface transition-[border-color,box-shadow] duration-200 focus-within:border-ks-brand focus-within:shadow-[0_0_0_3px_var(--ks-soft2)]",
+					"flex h-10 w-full min-w-0 items-stretch overflow-hidden rounded-[14px] border border-ops-line-strong bg-[var(--cb-glass-2)] transition-[border-color,box-shadow] duration-200 focus-within:border-ks-brand focus-within:shadow-[0_0_0_3px_var(--ks-soft2)]",
 					className,
 				)}
 			>
@@ -509,8 +515,8 @@ export function PageHeader({
 	meta?: ReactNode;
 }) {
 	return (
-		<Land as="div" className="mb-6 flex flex-col gap-4 px-1 pt-2 md:flex-row md:items-end md:justify-between">
-			<div className="min-w-0">
+		<Land as="div" className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 px-1 pt-2">
+			<div className="min-w-[min(100%,22rem)] flex-1">
 				{back && (
 					<Link
 						to={back.to}
@@ -520,12 +526,12 @@ export function PageHeader({
 					</Link>
 				)}
 				<div className="flex flex-wrap items-center gap-3.5">
-					<h1 className="text-[1.65rem] leading-tight font-semibold tracking-[-0.02em] text-ops-ink sm:text-[2rem]">
-						{title}
+					<h1 className="text-ops-ink">
+						<RiseTitle text={title} />
 					</h1>
 					{meta}
 				</div>
-				{description && <p className="mt-1 max-w-[60ch] text-ops-muted">{description}</p>}
+				{description && <p className="mt-1.5 max-w-[60ch] text-[14px] text-ops-muted">{description}</p>}
 			</div>
 			{actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
 		</Land>
@@ -583,7 +589,7 @@ export function Tabs<T extends string>({
 			role="tablist"
 			aria-label="Filter"
 			className={cx(
-				"flex items-center gap-1 overflow-x-auto py-2.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+				"my-2.5 inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full bg-ops-sunken p-[3px] [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
 				className,
 			)}
 		>
@@ -598,15 +604,15 @@ export function Tabs<T extends string>({
 						tabIndex={active ? 0 : -1}
 						onClick={() => onChange(item.value)}
 						className={cx(
-							"group relative inline-flex h-8 items-center gap-2 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors duration-200 outline-none select-none",
-							active ? "text-ks-brand-ink" : "text-ops-muted hover:text-ops-ink",
+							"group relative inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[12.5px] font-semibold whitespace-nowrap transition-colors duration-200 outline-none select-none",
+							active ? "text-ops-ink" : "text-ops-muted hover:text-ops-ink",
 						)}
 					>
 						{active && (
 							<motion.span
 								layoutId={`${uid}-tab`}
-								className="absolute inset-0 rounded-full bg-ks-soft2"
-								transition={{ type: "spring", bounce: 0, duration: 0.45 }}
+								className="absolute inset-0 rounded-full bg-[var(--cb-glass-3)] shadow-[0_2px_8px_rgba(0,0,0,.08)]"
+								transition={{ type: "spring", bounce: 0, duration: 0.26 }}
 							/>
 						)}
 						<span className="relative">{item.label}</span>
@@ -614,7 +620,7 @@ export function Tabs<T extends string>({
 							<span
 								className={cx(
 									"relative inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] leading-none font-semibold tabular-nums transition-colors",
-									active ? "bg-ops-surface/70 text-ks-brand-ink" : "bg-ops-sunken text-ops-muted",
+									active ? "bg-ops-gold-soft text-ops-ink" : "bg-ops-surface/60 text-ops-faint",
 								)}
 							>
 								{item.count}
@@ -651,15 +657,15 @@ export function Segmented<T extends string>({
 						aria-pressed={active}
 						onClick={() => onChange(item.value)}
 						className={cx(
-							"relative inline-flex h-8 items-center justify-center rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors duration-200 outline-none",
-							active ? "text-ks-brand-ink" : "text-ops-muted hover:text-ops-ink",
+							"relative inline-flex h-8 items-center justify-center rounded-full px-3.5 text-[12.5px] font-semibold whitespace-nowrap transition-colors duration-200 outline-none",
+							active ? "text-ops-ink" : "text-ops-muted hover:text-ops-ink",
 						)}
 					>
 						{active && (
 							<motion.span
 								layoutId={`${uid}-seg`}
-								className="absolute inset-0 -z-10 rounded-full bg-ops-surface shadow-[0_1px_3px_rgba(16,24,39,.12)]"
-								transition={{ type: "spring", bounce: 0, duration: 0.45 }}
+								className="absolute inset-0 -z-10 rounded-full bg-[var(--cb-glass-3)] shadow-[0_2px_8px_rgba(0,0,0,.08)]"
+								transition={{ type: "spring", bounce: 0, duration: 0.26 }}
 							/>
 						)}
 						{item.label}
@@ -966,9 +972,16 @@ export function Toasts() {
 				return (
 					<div
 						key={t.id}
-						className="ops-anim-rise pointer-events-auto flex max-w-full items-center gap-3 rounded-full bg-ops-ink py-2.5 pr-3 pl-4 text-sm font-medium text-ops-bg shadow-ops-float"
+						className="ops-anim-rise pointer-events-auto flex max-w-full items-center gap-2.5 rounded-full bg-ops-ink py-2.5 pr-3 pl-2.5 text-[13.5px] font-semibold text-ops-bg shadow-ops-float"
 					>
-						<I size={17} weight="fill" className={t.tone === "bad" ? "text-[#ef8a80]" : "text-ops-bg"} />
+						<span
+							className={cx(
+								"grid size-[26px] flex-none place-items-center rounded-full",
+								t.tone === "bad" ? "bg-ops-bad-soft text-ops-bad" : "bg-ops-bg text-ops-ink",
+							)}
+						>
+							<I size={14} weight="bold" />
+						</span>
 						<span className="flex-1">{t.text}</span>
 						<button
 							type="button"
@@ -1006,8 +1019,14 @@ export function Delta({ value, invert }: { value: number | null; invert?: boolea
 	if (Math.abs(value) < 0.05) return <span className="ops-num text-[12px] text-ops-muted">no change</span>;
 	const good = invert ? value < 0 : value > 0;
 	return (
-		<span className={cx("ops-num text-[12px] font-medium", good ? "text-ops-ok" : "text-ops-bad")}>
-			{value > 0 ? "+" : "−"}
+		<span
+			className={cx(
+				"ops-num inline-flex h-5 items-center gap-0.5 rounded-full pr-[7px] pl-[5px] text-[11px] font-bold",
+				good ? "bg-ops-ok-soft text-ops-ok" : "bg-ops-bad-soft text-ops-bad",
+			)}
+		>
+			<ArrowUp size={12} weight="bold" aria-hidden className={value < 0 ? "rotate-180" : undefined} />
+			<span className="sr-only">{value > 0 ? "up " : "down "}</span>
 			{Math.abs(value).toFixed(1)}%
 		</span>
 	);

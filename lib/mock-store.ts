@@ -1,5 +1,5 @@
 import type { CommerceAdapter, JSONContent } from "@/lib/commerce-types";
-import { CURRENCY, USD_TO_INR } from "@/lib/constants";
+import { CURRENCY } from "@/lib/constants";
 
 // Local demo catalog: a static catalog plus an in-memory cart, exposing the
 // same methods the storefront calls on `commerce`. Edit the arrays below to change the store.
@@ -41,204 +41,9 @@ const categories = [
 const ABAYA_SIZES = ["52 (S)", "54 (M)", "56 (L)", "58 (XL)"];
 const DRESS_SIZES = ["XS (UK 6)", "S (UK 8)", "M (UK 10)", "L (UK 12)"];
 
-const seed = [
-	{
-		sku: "RS-AB-01",
-		name: "Blush Silk Embroidered Open Abaya",
-		cat: "cat-abayas",
-		price: 68000,
-		originalPrice: 75000,
-		stock: 4,
-		sizes: ABAYA_SIZES,
-		images: ["1760083545495-b297b1690672", "1736342182642-e2042084f47c"],
-		collection: "RINAZ Signature Abaya Line",
-		colors: "Blush Pink · Light Cream",
-		description:
-			"Crafted from premium Korean silk crepe, this open abaya features delicate champagne gold needlework along the lapels and sleeves, styled with a matching tonal slip and chiffon hijab.",
-		details: [
-			"Hand-embellished with micro-sequins and champagne gold thread",
-			"Includes matching silk slip dress and lightweight chiffon scarf",
-			"Fluid relaxed silhouette with concealed snap button closure",
-			"Dry clean only · Packaged in signature RINAZ keepsake box",
-		],
-		composition: "100% Japanese Silk Crepe · Pure Chiffon Scarf",
-		origin: "Hand-finished in the RINAZ Couture Atelier",
-		pairings: "The Gilded Teardrop Diamond Pendant & Graceful Adornment Pearl Choker",
-	},
-	{
-		sku: "RS-JW-02",
-		name: "The Gilded Teardrop Diamond Pendant",
-		cat: "cat-jewelry",
-		price: 145000,
-		stock: 3,
-		sizes: ["16–18 Inch Adjustable Chain"],
-		images: ["1773832190768-b4c4667ceeb4", "1771515411694-57fb626159d1"],
-		collection: "RINAZ Fine Jewelry Collection",
-		colors: "Champagne Gold · Rose Gold",
-		description:
-			"A radiant statement of modern grace. Designed in 18K solid champagne gold featuring a center pear-cut diamond surrounded by a double halo of brilliant pavé diamonds.",
-		details: [
-			"0.85 Total Carat Weight (VVS1 Clarity, E-F Color)",
-			"Solid 18K Hallmarked Champagne Gold",
-			"Delivered in our signature light cream velvet presentation box",
-			"Accompanied by a Certificate of Authenticity & Valuation",
-		],
-		composition: "18K Solid Champagne Gold · Ethically Sourced Natural Diamonds",
-		origin: "Handcrafted by Master Goldsmiths for RINAZ",
-		pairings: "Blush Silk Open Abaya & Ivory Anarkali Ensemble",
-	},
-	{
-		sku: "RS-PK-03",
-		name: "Ivory & Gold Hand-Embroidered Anarkali Ensemble",
-		cat: "cat-couture",
-		price: 185000,
-		originalPrice: 210000,
-		stock: 2,
-		sizes: [...DRESS_SIZES, "Custom Fit"],
-		images: ["1747847471517-952a3eb93a89", "1733470324488-d0e10d014d80"],
-		collection: "Pakistani Formal Pret & Bridal",
-		colors: "Light Cream & Gold · Blush Champagne",
-		description:
-			"An ethereal traditional silhouette reinterpreted with contemporary poise. Features 16 kalis of pure 80g raw silk intricately hand-worked with pearls, crystal beads, and gold dabka.",
-		details: [
-			"Over 120 hours of handcrafted zardozi and gota artisan work",
-			"Paired with matching hand-embroidered tissue silk dupatta and churidar",
-			"Custom bodice lining with built-in structure",
-			"Available with bespoke fitting consultations",
-		],
-		composition: "100% Pure Raw Silk · Fine Organza Tissue Dupatta",
-		origin: "Master Artisans of Lahore & Islamabad Atelier",
-		pairings: "Gilded Teardrop Diamond Pendant & Pearl Choker",
-	},
-	{
-		sku: "RS-AB-04",
-		name: "Nocturne Charcoal Zardozi Evening Abaya",
-		cat: "cat-abayas",
-		price: 74000,
-		stock: 5,
-		sizes: ABAYA_SIZES,
-		images: ["1772474542630-5f5822ca8421", "1772474528936-4f1187eb1611"],
-		collection: "RINAZ Signature Abaya Line",
-		colors: "Deep Charcoal · Midnight Black",
-		description:
-			"Timeless modest elegance in rich deep charcoal. Accented with intricate hand-embroidered sleeve medallions in antique champagne gold zari with a tie sash and matching Sheila.",
-		details: [
-			"Heavy breathable Nida silk fabric for luxurious drape",
-			"Delicate hand-sewn metallic gold piping along perimeter",
-			"Detachable self-tie waist cord with handmade tassel finishes",
-			"Hand-finished in our studio workshop",
-		],
-		composition: "Premium Nida Silk Fabric · Metal Thread Embroidery",
-		origin: "RINAZ Studio Atelier",
-		pairings: "The Gilded Teardrop Diamond Pendant",
-	},
-	{
-		sku: "RS-JW-05",
-		name: "Graceful Adornment Pearl & Gold Choker",
-		cat: "cat-jewelry",
-		price: 98000,
-		stock: 3,
-		sizes: ["14–16 Inch Adjustable Choker"],
-		images: ["1654699991520-aaaf4dd2608b", "1515562141207-7a88fb7ce338"],
-		collection: "RINAZ Fine Jewelry Collection",
-		colors: "Champagne Pearl",
-		description:
-			"Lustrous hand-selected cultured South Sea pearls strung with silk knotting and finished with an architectural 18K gold clasp embossed with the RINAZ monogram.",
-		details: [
-			"Natural 7-8mm AAA South Sea pearls with brilliant orient",
-			"Custom 18K gold clasp with safety latch",
-			"Presented in archival keepsake velvet box",
-		],
-		composition: "100% Cultured Pearls · 18K Solid Gold",
-		origin: "Atelier Jewelry Studio",
-		pairings: "Ivory Anarkali Ensemble & Blush Silk Open Abaya",
-	},
-	{
-		sku: "RS-PK-06",
-		name: "Rose Quartz Raw Silk Formal Peshwas",
-		cat: "cat-couture",
-		price: 162000,
-		stock: 2,
-		sizes: DRESS_SIZES,
-		images: ["1733470381571-c3d082e68457", "1705920824583-0e783235394d"],
-		collection: "Pakistani Formal Pret & Bridal",
-		colors: "Blush Pink · Champagne Gold",
-		description:
-			"A fairytale silhouette blending soft blush pink hues with intricate resham thread embroidery and hand-cut gota motifs. The flared hem glides effortlessly.",
-		details: [
-			"Layered sheer organza over pure raw silk lining",
-			"Heavily embellished hand-worked neckline and back tassel tie",
-			"Includes embroidered silk trousers and mukaish dupatta",
-		],
-		composition: "Pure Silk Organza · 80g Raw Silk Trouser",
-		origin: "Handmade in RINAZ Lahore Atelier",
-		pairings: "The Gilded Teardrop Diamond Pendant",
-	},
-];
-
-const template = (index: number) => {
-	const item = seed[index];
-	if (!item) throw new Error("Missing demo product template");
-	return item;
-};
-
+// The studio pieces. IDs start at prod-37: 36 sample products used prod-1..36, and the stored
+// catalog keys rows by these IDs.
 const catalogSeed = [
-	...seed,
-	{ ...template(0), sku: "RS-AB-07", name: "Pearl Sand Draped Silk Abaya", price: 72000, cat: "cat-abayas" },
-	{ ...template(3), sku: "RS-AB-08", name: "Midnight Pearl Panel Abaya", price: 79000, cat: "cat-abayas" },
-	{
-		...template(2),
-		sku: "RS-PK-09",
-		name: "Champagne Rose Bridal Anarkali",
-		price: 198000,
-		cat: "cat-couture",
-	},
-	{ ...template(5), sku: "RS-PK-10", name: "Ivory Moon Raw Silk Peshwas", price: 174000, cat: "cat-couture" },
-	{ ...template(1), sku: "RS-JW-11", name: "Pearl Arc Diamond Earrings", price: 112000, cat: "cat-jewelry" },
-	{
-		...template(4),
-		sku: "RS-JW-12",
-		name: "Champagne Gold Heirloom Bracelet",
-		price: 126000,
-		cat: "cat-jewelry",
-	},
-	// Demo pieces reuse existing photography; replace with client-approved catalog before launch.
-	...(
-		[
-			[0, "Sahara Linen Open Abaya", 52000],
-			[3, "Onyx Pleated Everyday Abaya", 56000],
-			[0, "Dune Embroidered Kimono Abaya", 61000],
-			[3, "Olive Satin Wrap Abaya", 59000],
-			[0, "Cocoa Belted Modest Abaya", 63000],
-			[3, "Slate Contrast Panel Abaya", 67000],
-			[0, "Ivory Pearl Occasion Abaya", 76000],
-			[3, "Midnight Crepe Studio Abaya", 58000],
-			[2, "Rose Garden Organza Suit", 124000],
-			[5, "Saffron Raw Silk Three Piece Suit", 138000],
-			[2, "Emerald Embroidered Anarkali", 156000],
-			[5, "Powder Blue Festive Peshwas", 148000],
-			[2, "Ruby Zardozi Occasion Suit", 182000],
-			[5, "Plum Silk Evening Ensemble", 164000],
-			[2, "Champagne Tissue Bridal Suit", 210000],
-			[5, "Sage Pearl Embroidered Suit", 142000],
-			[1, "Luna Gold Pendant", 84000],
-			[4, "Pearl Strand Evening Necklace", 93000],
-			[1, "Petal Diamond Drop Earrings", 119000],
-			[4, "Solstice Gold Cuff", 108000],
-			[1, "Halo Gold Chain Necklace", 99000],
-			[4, "Aurora Pearl Bracelet", 87000],
-			[1, "Celeste Diamond Charm Pendant", 132000],
-			[4, "Meadow Pearl Stud Earrings", 76000],
-		] as const
-	).map(([index, name, price], position) => ({
-		...template(index),
-		sku: `RS-DEMO-${position + 13}`,
-		name,
-		price,
-		originalPrice: price,
-		stock: 8,
-	})),
-	// New arrivals, photographed in studio. Kept last so existing product IDs stay stable.
 	{
 		sku: "RS-AB-37",
 		// Priced directly in rupees (whole ₹), not converted from a USD list price.
@@ -348,13 +153,8 @@ const bullets = (items: string[]): JSONContent => ({
 	content: items.map((item) => ({ type: "listItem", content: [para(item)] })),
 });
 
-// The list prices above were set in US dollars (minor units). The store prices in INR: convert at
-// the brand-brief rate and round to whole rupees. The database was migrated with this same formula
-// on 16 Dec 2026 (USD price rows kept, unused).
-export const toInrMinor = (usdMinor: number) => Math.round((usdMinor / 100) * USD_TO_INR) * 100;
-
 const products = catalogSeed.map((s, i) => {
-	const id = `prod-${i + 1}`;
+	const id = `prod-${i + 37}`;
 	const slug = s.name
 		.toLowerCase()
 		.replace(/[^a-z0-9]+/g, "-")
@@ -367,8 +167,8 @@ const products = catalogSeed.map((s, i) => {
 		position,
 		colorValue: null,
 	}));
-	const price = String("inr" in s ? s.inr * 100 : toInrMinor(s.price));
-	const originalPrice = String("inr" in s ? s.inr * 100 : toInrMinor(s.originalPrice ?? s.price));
+	const price = String(s.inr * 100);
+	const originalPrice = price;
 	return {
 		id,
 		name: s.name,
@@ -391,8 +191,7 @@ const products = catalogSeed.map((s, i) => {
 				para(`SKU ${s.sku} · ${s.collection}`),
 			],
 		},
-		// Only the four studio pieces have real photos; the rest share the RINAZ placeholder.
-		images: "inr" in s ? s.images : [PLACEHOLDER_IMAGE],
+		images: s.images,
 		badge: null,
 		flags: null,
 		seo: null,
@@ -409,8 +208,7 @@ const products = catalogSeed.map((s, i) => {
 		productCollections: [],
 		variantsTypes: s.sizes.length > 1 ? [{ ...sizeType, variantValues: sizeValues }] : [],
 		translations: [],
-		// Studio pieces are the newest arrivals, so they lead the "Newest" sort.
-		createdAt: new Date(Date.now() - ("inr" in s ? 39 - i : 40 + i) * 3_600_000).toISOString(),
+		createdAt: new Date(Date.now() - (3 - i) * 3_600_000).toISOString(),
 		updatedAt: now,
 		storeId: "local",
 		variants: sizeValues.map((value) => ({

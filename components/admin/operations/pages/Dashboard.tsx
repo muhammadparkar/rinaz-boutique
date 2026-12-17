@@ -253,16 +253,19 @@ export function Dashboard() {
 
 			<section
 				aria-label="Needs attention"
-				className="mb-4 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-ops-line bg-ops-line sm:grid-cols-3 lg:grid-cols-5"
+				className="mb-4 grid grid-cols-2 gap-4 max-sm:gap-2.5 sm:grid-cols-3 lg:grid-cols-5"
 			>
-				{needs.map((n) => {
+				{needs.map((n, i) => {
 					const IconComponent = n.icon;
 					const hasItems = n.n > 0;
 					return (
 						<Link
 							key={n.label}
 							to={n.to}
-							className="group relative flex flex-col justify-between gap-3 bg-ops-surface p-4 transition-all duration-150 hover:bg-ops-surface-2"
+							className={cx(
+								"cb-tile group relative flex flex-col justify-between gap-3 px-5 pt-[18px] pb-4",
+								i === 0 && "cb-tile-ink",
+							)}
 						>
 							<div className="flex items-center justify-between gap-2">
 								<div

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { FooterContent } from "@/components/storefront-footer";
 import { getPublishedSnapshot } from "@/lib/admin/workspace";
 import { commerce } from "@/lib/commerce";
+import { liveMenu } from "@/lib/storefront-navigation";
 
 export async function FooterLegalPages() {
 	"use cache";
@@ -38,6 +39,13 @@ export async function getCopyrightYear() {
 
 export async function Footer() {
 	const year = await getCopyrightYear();
-	const { content } = await getPublishedSnapshot();
-	return <FooterContent year={year} text={content.footer.text} legalPages={<FooterLegalPages />} />;
+	const snapshot = await getPublishedSnapshot();
+	return (
+		<FooterContent
+			year={year}
+			text={snapshot.content.footer.text}
+			collections={liveMenu(snapshot)}
+			legalPages={<FooterLegalPages />}
+		/>
+	);
 }

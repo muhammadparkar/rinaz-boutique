@@ -190,7 +190,7 @@ export function Cms() {
 		<>
 			<PageHeading title="Website content" description="Edit, preview, and publish your website content.">
 				{/* History Controls */}
-				<div className="inline-flex items-center rounded-lg border border-border/80 bg-muted/40 p-0.5">
+				<div className="inline-flex items-center rounded-full bg-ops-sunken p-[3px]">
 					<Button
 						variant="ghost"
 						size="icon-sm"
@@ -636,7 +636,7 @@ export function Cms() {
 				</details>
 			</div>
 			<Dialog open={discardDialogOpen} onOpenChange={setDiscardDialogOpen}>
-				<DialogContent className="admin-content-theme max-w-md rounded-xl">
+				<DialogContent className="max-w-md">
 					<DialogHeader>
 						<DialogTitle className="flex items-center gap-2 text-destructive">
 							<AlertTriangle className="size-5" />

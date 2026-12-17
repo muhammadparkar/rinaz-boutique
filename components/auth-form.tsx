@@ -117,22 +117,24 @@ export function AuthForm({ admin = false }: { admin?: boolean }) {
 						minLength={8}
 						disabled={pending}
 						aria-describedby={error ? "auth-error" : mode === "sign-up" ? "auth-password-hint" : undefined}
-						className={admin ? undefined : "h-12 rounded-none pr-12 shadow-none"}
+						className={admin ? "pr-11" : "h-12 rounded-none pr-12 shadow-none"}
 					/>
-					{!admin && (
-						<Button
-							type="button"
-							variant="ghost"
-							size="icon"
-							className="absolute right-0.5 top-0.5 size-11 rounded-none"
-							onClick={() => setShowPassword(!showPassword)}
-							disabled={pending}
-							aria-label={showPassword ? "Hide password" : "Show password"}
-							aria-pressed={showPassword}
-						>
-							{showPassword ? <EyeOff aria-hidden /> : <Eye aria-hidden />}
-						</Button>
-					)}
+					<Button
+						type="button"
+						variant="ghost"
+						size="icon"
+						className={
+							admin
+								? "absolute right-1 top-1/2 size-8 -translate-y-1/2"
+								: "absolute right-0.5 top-0.5 size-11 rounded-none"
+						}
+						onClick={() => setShowPassword(!showPassword)}
+						disabled={pending}
+						aria-label={showPassword ? "Hide password" : "Show password"}
+						aria-pressed={showPassword}
+					>
+						{showPassword ? <EyeOff aria-hidden /> : <Eye aria-hidden />}
+					</Button>
 				</div>
 				{mode === "sign-up" && !admin && (
 					<p id="auth-password-hint" className="text-xs leading-5 text-muted-foreground">

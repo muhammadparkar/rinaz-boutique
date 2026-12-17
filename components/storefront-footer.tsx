@@ -2,8 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { storefrontNavigation } from "@/lib/storefront-navigation";
 
-const directories = [
-	{ title: "Collections", links: storefrontNavigation },
+const about = [
 	{
 		title: "About RINAZ",
 		links: [
@@ -41,11 +40,15 @@ export function FooterContent({
 	year,
 	legalPages,
 	text,
+	collections = storefrontNavigation,
 }: {
 	year: number;
 	legalPages: React.ReactNode;
 	text?: string;
+	/** The CMS menu, so the footer lists the same categories as the header. */
+	collections?: { label: string; href: string }[];
 }) {
+	const directories = [{ title: "Collections", links: collections }, ...about];
 	return (
 		<footer id="preview-footer" className="bg-black text-sm text-white">
 			<div className="mx-auto max-w-[1600px] px-5 sm:px-8 lg:px-12">

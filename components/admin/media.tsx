@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { toast } from "sonner";
+import { deleteUnusedMedia } from "@/app/admin/media-actions";
 import { Search, Upload } from "@/components/admin/preset-icons";
 import { Button } from "@/components/admin/ui/button";
 import { Input } from "@/components/admin/ui/input";
@@ -155,6 +156,7 @@ export function MediaLibrary() {
 												)
 											) {
 												setSelected("");
+												if (m.uploaded) void deleteUnusedMedia(m.src);
 											}
 										}}
 									/>

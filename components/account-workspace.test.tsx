@@ -38,5 +38,5 @@ test("staff form keeps its separate access flow", () => {
 	const html = renderToStaticMarkup(<AuthForm admin />);
 	expect(html).toContain("Staff sign in");
 	expect(html).not.toContain("Create an account");
-	expect(html).not.toContain("Show password");
+	expect(html).toContain("Show password");
 });

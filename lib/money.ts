@@ -61,3 +61,9 @@ const edgeCaseCurrencies = {
 type EdgeCaseCurrencies = typeof edgeCaseCurrencies;
 type EdgeCaseCurrenciesSymbol = keyof EdgeCaseCurrencies;
 type MoneyInt = { amount: string | bigint | number; currency: string };
+
+/** Stored minor units ("450050") as an editable major-unit string ("4500.5"); empty stays empty. */
+export const toMajor = (minor: string) => (minor === "" ? "" : String(Number(minor) / 100));
+/** An edited major-unit string back to whole minor units, rounding stray fractions of a paisa. */
+export const toMinor = (major: string) =>
+	major.trim() === "" ? "" : String(Math.round(Number(major) * 100));

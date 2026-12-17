@@ -33,7 +33,7 @@ if (!process.env.DATABASE_URL) {
 			if (isDeepStrictEqual(current, next))
 				return { changed: false, products: next.published.products.length, revision: row.revision };
 			if (!isDeepStrictEqual(current.published.products, next.published.products))
-				await publishCatalog(tx, next.published, { preserveStock: true });
+				await publishCatalog(tx, next.published, { preserveStock: true, previous: current.published });
 			await tx
 				.update(adminWorkspace)
 				.set({

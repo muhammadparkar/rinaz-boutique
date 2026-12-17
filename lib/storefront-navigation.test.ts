@@ -1,28 +1,19 @@
 import { expect, test } from "bun:test";
-import { getAdminSeed } from "./admin/seed";
-import { mockCommerce } from "./mock-store";
-import { storefrontNavigation } from "./storefront-navigation";
+import { getAdminSeed } from "@/lib/admin/seed";
+import { liveMenu } from "@/lib/storefront-navigation";
 
-test("all five navigation links match CMS categories, with new categories empty", async () => {
+test("the storefront menu drops links to hidden or deleted categories", async () => {
 	const { snapshot } = await getAdminSeed();
-	expect(snapshot.content.navigation).toEqual(storefrontNavigation);
-	expect(storefrontNavigation.map((link) => link.label)).toEqual([
-		"Elegant Kurtis",
-		"Abayas",
-		"Jewelry",
-		"Footwear",
-		"Handbags",
-	]);
-	await Promise.all(
-		storefrontNavigation.map(async (link) => {
-			const slug = link.href.split("/").at(-1);
-			expect(snapshot.categories.some((category) => category.slug === slug)).toBe(true);
-			const category = await mockCommerce.categoryGet({ idOrSlug: slug ?? "" });
-			expect(category).not.toBeNull();
-			if (slug === "footwear" || slug === "handbags") {
-				const result = await mockCommerce.productBrowse({ category: slug });
-				expect(result.data).toHaveLength(0);
-			}
-		}),
-	);
+	const hidden = snapshot.categories[0];
+	if (!hidden) throw new Error("seed needs a category");
+	const content = {
+		...snapshot.content,
+		navigation: [
+			{ id: "a", label: "Hidden", href: `/category/${hidden.slug}` },
+			{ id: "b", label: "Gone", href: "/category/deleted" },
+			{ id: "c", label: "About", href: "/about" },
+		],
+	};
+	const categories = snapshot.categories.map((c) => (c.id === hidden.id ? { ...c, active: false } : c));
+	expect(liveMenu({ content, categories }).map((link) => link.label)).toEqual(["About"]);
 });

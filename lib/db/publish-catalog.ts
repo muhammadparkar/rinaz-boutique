@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { and, eq, notInArray, sql } from "drizzle-orm";
 import type { Snapshot } from "@/lib/admin/model";
 import { CURRENCY } from "@/lib/constants";
@@ -9,8 +10,19 @@ type Transaction = Parameters<Parameters<ReturnType<typeof getWriteDb>["transact
 export async function publishCatalog(
 	tx: Transaction,
 	snapshot: Snapshot,
-	options = { preserveStock: false },
+	options: { preserveStock?: boolean; previous?: Snapshot } = {},
 ) {
+	// Only products that differ from what was live before need their rows rewritten: each one is
+	// several round trips, and rewriting the whole catalog on every publish took minutes.
+	const changed = options.previous
+		? snapshot.products.filter(
+				(product) =>
+					!isDeepStrictEqual(
+						product,
+						options.previous?.products.find((item) => item.id === product.id),
+					),
+			)
+		: snapshot.products;
 	await tx
 		.update(products)
 		.set({ status: "archived" })
@@ -23,7 +35,7 @@ export async function publishCatalog(
 				: sql`true`,
 		);
 	await Promise.all(
-		snapshot.products.map(async (product) => {
+		changed.map(async (product) => {
 			const status = product.status === "published" ? "active" : product.status;
 			const [stored] = await tx
 				.insert(products)

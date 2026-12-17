@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { formatMoney, minorUnitsToMajor } from "@/lib/money";
+import { formatMoney, minorUnitsToMajor, toMajor, toMinor } from "@/lib/money";
 
 test("formatMoney formats standard 2-decimal currencies", () => {
 	expect(formatMoney({ amount: "1999", currency: "USD", locale: "en-US" })).toBe("$19.99");
@@ -33,4 +33,14 @@ test("minorUnitsToMajor converts to the number analytics APIs expect", () => {
 	expect(minorUnitsToMajor({ amount: "2000", currency: "USD" })).toBe(20);
 	expect(minorUnitsToMajor({ amount: "2000", currency: "JPY" })).toBe(2000);
 	expect(minorUnitsToMajor({ amount: "2999", currency: "KWD" })).toBe(2.999);
+});
+
+test("rupee price fields round-trip through stored paise", () => {
+	expect(toMinor("4500")).toBe("450000");
+	expect(toMinor("4500.5")).toBe("450050");
+	expect(toMinor("19.999")).toBe("2000");
+	expect(toMinor(" ")).toBe("");
+	expect(toMajor("450050")).toBe("4500.5");
+	expect(toMajor("")).toBe("");
+	expect(toMinor(toMajor("1150000"))).toBe("1150000");
 });

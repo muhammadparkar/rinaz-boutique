@@ -22,6 +22,7 @@ async function catalog() {
 				name: products.name,
 				description: products.description,
 				status: products.status,
+				createdAt: products.createdAt,
 				variantSourceId: variants.sourceId,
 				stock: variants.stock,
 				active: variants.active,
@@ -124,6 +125,8 @@ async function catalog() {
 					: null,
 				variantsTypes: variantTypes,
 				productCollections: original?.productCollections ?? [],
+				// Code products keep their catalogue date; products made in the CMS date from when they were first published.
+				createdAt: original?.createdAt ?? matches[0].createdAt.toISOString(),
 				slug: matches[0].slug,
 				name: matches[0].name,
 				summary: matches[0].description,

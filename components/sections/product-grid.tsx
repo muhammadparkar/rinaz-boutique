@@ -1,4 +1,5 @@
 import { cacheLife } from "next/cache";
+import { placeholderCards } from "@/components/placeholder-card";
 import { ProductCard } from "@/components/product-card";
 import { commerce } from "@/lib/commerce";
 import type {
@@ -21,6 +22,8 @@ type ProductGridProps = {
 	limit?: number;
 	showViewAll?: boolean;
 	viewAllHref?: string;
+	/** Cards to show when there are no products, so an empty section keeps its layout. */
+	placeholders?: number;
 };
 
 export async function ProductGrid({
@@ -30,6 +33,7 @@ export async function ProductGrid({
 	limit = 6,
 	showViewAll = true,
 	viewAllHref = "/products",
+	placeholders = 0,
 }: ProductGridProps) {
 	"use cache";
 	cacheLife("minutes");
@@ -43,9 +47,9 @@ export async function ProductGrid({
 			showViewAll={showViewAll}
 			viewAllHref={viewAllHref}
 		>
-			{displayProducts.map((product) => (
-				<ProductCard key={product.id} product={product} />
-			))}
+			{displayProducts.length
+				? displayProducts.map((product) => <ProductCard key={product.id} product={product} />)
+				: placeholderCards(placeholders)}
 		</ProductGridLayout>
 	);
 }

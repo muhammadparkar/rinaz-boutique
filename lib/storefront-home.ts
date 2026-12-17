@@ -19,7 +19,8 @@ export function storefrontHome(
 	const rail = (slug: string, fallback: string) => {
 		const category = categories.find((item) => item.slug === slug);
 		const ids = products.filter((item) => item.categoryId === category?.id).map((item) => item.id);
-		return categorySection && category?.active && ids.length
+		// An active category with no products keeps its rail; the storefront shows placeholder cards.
+		return categorySection && category?.active
 			? [
 					{
 						kind: "rail" as const,
@@ -76,14 +77,16 @@ export function heroSections(
 	products: { categoryId: string | null; images: string[] }[],
 ) {
 	const { visible } = reconcileHeroPanels(content.heroPanels, () => legacyHeroPanels(content.navigation));
-	return visible.map((panel) => {
-		const slug = panel.href.match(/^\/category\/([^/?#]+)/)?.[1] ?? "";
+	return visible.flatMap((panel) => {
+		const slug = panel.href.match(/^\/category\/([^/?#]+)/)?.[1];
 		const category = categories.find((item) => item.slug === slug);
+		// A panel for a hidden or deleted category would link to a page that no longer exists.
+		if (slug && !category?.active) return [];
 		const image =
 			panel.image ||
 			category?.image ||
 			products.find((item) => item.categoryId === category?.id && item.images[0])?.images[0];
-		return { label: panel.label, href: panel.href, image, fullLength: panel.fullLength };
+		return [{ label: panel.label, href: panel.href, image, fullLength: panel.fullLength }];
 	});
 }
 

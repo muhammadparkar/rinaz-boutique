@@ -12,6 +12,7 @@ import {
 } from "@/components/admin/ui/dialog";
 import { Input } from "@/components/admin/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/admin/ui/table";
+import { CatalogPublishBar } from "./catalog";
 import { useAdmin } from "./provider";
 import { EmptyState, Field, PageHeading, SelectField } from "./shared";
 export function Inventory() {
@@ -73,6 +74,7 @@ export function Inventory() {
 				title="Inventory"
 				description="Review stock and record adjustments. Changes save to your draft catalog."
 			/>
+			<CatalogPublishBar />
 			<div className="mb-6">
 				<Dialog
 					open={adjusting}
@@ -91,7 +93,7 @@ export function Inventory() {
 						}
 					}}
 				>
-					<DialogContent className="admin-workspace admin-content-theme max-h-[90dvh] overflow-y-auto">
+					<DialogContent className="admin-workspace max-h-[90dvh] overflow-y-auto">
 						<DialogHeader>
 							<DialogTitle>Adjust stock</DialogTitle>
 							<DialogDescription>Set the new quantity and record why it changed.</DialogDescription>

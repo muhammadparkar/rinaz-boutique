@@ -1,6 +1,7 @@
 "use client";
+import { Trash } from "@phosphor-icons/react";
 import Image from "next/image";
-import { useEffect, useId, useState } from "react";
+import { type ReactNode, useEffect, useId, useState } from "react";
 import { try_ } from "safe-try";
 import { toast } from "sonner";
 import { uploadMedia } from "@/app/admin/media-actions";
@@ -21,6 +22,7 @@ import { browserRepository } from "@/lib/admin/repository";
 import { cn } from "@/lib/utils";
 import { PageHead } from "./kestrel";
 import { HoldButton } from "./motion";
+import { IconButton } from "./operations/components/ui";
 import { useAdmin } from "./provider";
 
 export function PageHeading({
@@ -120,11 +122,20 @@ export function SelectField(props: Omit<DropdownProps, "id">) {
 		</div>
 	);
 }
-export function EmptyState({ title, description }: { title: string; description: string }) {
+export function EmptyState({
+	title,
+	description,
+	action,
+}: {
+	title: string;
+	description: string;
+	action?: ReactNode;
+}) {
 	return (
 		<div className="rounded-lg border border-dashed p-12 text-center">
 			<h2 className="text-xl">{title}</h2>
-			<p className="mt-2 text-sm text-muted-foreground">{description}</p>
+			<p className="mx-auto mt-2 text-sm text-muted-foreground">{description}</p>
+			{action && <div className="mt-5 flex flex-wrap justify-center gap-2">{action}</div>}
 		</div>
 	);
 }
@@ -134,8 +145,11 @@ export function Confirm({
 	description,
 	onConfirm,
 	disabled = false,
+	icon = false,
 }: {
 	label: string;
+	/** Icon-only trash trigger for table rows; `label` becomes its tooltip. */
+	icon?: boolean;
 	title: string;
 	description: string;
 	onConfirm: () => void;
@@ -144,11 +158,22 @@ export function Confirm({
 	const [open, setOpen] = useState(false);
 	return (
 		<>
-			<Button variant="outline" size="sm" disabled={disabled} onClick={() => setOpen(true)}>
-				{label}
-			</Button>
+			{icon ? (
+				<IconButton
+					icon={Trash}
+					label={label}
+					size={14}
+					className="hover:text-ops-bad"
+					disabled={disabled}
+					onClick={() => setOpen(true)}
+				/>
+			) : (
+				<Button variant="outline" size="sm" disabled={disabled} onClick={() => setOpen(true)}>
+					{label}
+				</Button>
+			)}
 			<Dialog open={open} onOpenChange={setOpen}>
-				<DialogContent className="admin-workspace admin-content-theme [&>button]:size-8 [&>button]:grid [&>button]:place-items-center">
+				<DialogContent className="admin-workspace [&>button]:size-8 [&>button]:grid [&>button]:place-items-center">
 					<DialogHeader>
 						<DialogTitle>{title}</DialogTitle>
 						<DialogDescription>{description}</DialogDescription>

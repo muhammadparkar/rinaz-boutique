@@ -64,9 +64,9 @@ export async function getAdminSeed() {
 			ctaLabel: "",
 			ctaHref: "",
 			enabled: true,
-			// Frozen to the original catalog: the CMS owns this list. Deriving it from every product
-			// made each product added in code conflict with CMS edits to the list.
-			productIds: Array.from({ length: 36 }, (_, i) => `prod-${i + 1}`),
+			// Frozen list: the CMS owns it. Deriving it from every product made each product added in
+			// code conflict with CMS edits to the list.
+			productIds: ["prod-37", "prod-38", "prod-39", "prod-40"],
 		},
 		{
 			id: "golden-hour",

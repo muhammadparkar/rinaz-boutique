@@ -1,47 +1,55 @@
 /*
-  RINAZ admin, Kestrel look: soft grey-blue page, white cards with soft shadows, pale panel
+  RINAZ admin, Kestrel look: soft grey page, white cards with soft shadows, pale panel
   sidebar, one accent colour (--ks-accent) for the active state, buttons and charts.
   Tokens follow the Kestrel dashboard (components/admin/kestrel.css holds the components).
 */
 .admin-workspace,
 body:has(.admin-workspace) {
-  --ks-accent: #1d62de;
-  --ops-rail: #f2f5f8;
-  --ops-rail-2: #e5eaf1;
-  --ops-rail-line: #e0e5ec;
-  --ops-rail-ink: #101827;
-  --ops-rail-muted: #566377;
+  /* Corbel mono palette: black and white; only the logo carries the RINAZ gold. */
+  --ks-accent: #121212;
+  --cb-glass: rgba(255, 255, 255, 0.64);
+  --cb-glass-2: rgba(255, 255, 255, 0.78);
+  --cb-glass-3: rgba(255, 255, 255, 0.94);
+  --cb-rim: rgba(255, 255, 255, 0.92);
+  --cb-mesh-a: #e1e1de;
+  --cb-mesh-b: #f9f9f7;
+  --cb-mesh-c: #e6e6e3;
+  --ops-rail: #f5f5f5;
+  --ops-rail-2: #e8e8e8;
+  --ops-rail-line: #e5e5e5;
+  --ops-rail-ink: #0a0a0a;
+  --ops-rail-muted: #5c5c5c;
 
-  --ops-bg: #eaeef3;
-  --ops-surface: #fbfcfd;
-  --ops-surface-2: #f2f5f8;
-  --ops-sunken: #eef2f6;
-  --ops-line: #e0e5ec;
-  --ops-line-strong: #cdd4de;
-  --ops-ink: #101827;
-  --ops-ink-2: #2a3546;
-  --ops-muted: #566377;
-  --ops-faint: #5c687c;
+  --ops-bg: #efefed;
+  --ops-surface: #fcfcfb;
+  --ops-surface-2: #f6f6f4;
+  --ops-sunken: #ececea;
+  --ops-line: rgba(17, 17, 17, 0.09);
+  --ops-line-strong: rgba(17, 17, 17, 0.17);
+  --ops-ink: #121212;
+  --ops-ink-2: #2a2a28;
+  --ops-muted: #4f4f4c;
+  --ops-faint: #636360;
 
-  --ops-gold: #1d62de;
-  --ops-gold-soft: #d0def8;
+  --ops-gold: #121212;
+  --ops-gold-soft: #e4e4e1;
   --ops-gold-ink: #ffffff;
 
-  --ops-primary: #1d62de;
-  --ops-primary-ink: #ffffff;
+  --ops-primary: #121212;
+  --ops-primary-ink: #f6f6f4;
 
-  --ops-ok: #1a7a43;
-  --ops-ok-soft: #e2f3e8;
-  --ops-warn: #95590a;
-  --ops-warn-soft: #fbefd9;
-  --ops-bad: #b8322a;
-  --ops-bad-soft: #fbe6e3;
-  --ops-info: #5b3cc2;
-  --ops-info-soft: #ece7fb;
+  --ops-ok: #22735c;
+  --ops-ok-soft: #d5eee4;
+  --ops-warn: #85580a;
+  --ops-warn-soft: #f5ead2;
+  --ops-bad: #b1412a;
+  --ops-bad-soft: #f8e1da;
+  --ops-info: #3f3f3c;
+  --ops-info-soft: #e4e4e1;
 
-  --ops-overlay: rgb(11 16 23 / 0.32);
-  --ops-float-shadow: 0 2px 4px rgba(16, 24, 39, 0.05), 0 24px 60px -20px rgba(16, 24, 39, 0.25);
-  --ks-shadow: 0 1px 2px rgba(16, 24, 39, 0.04), 0 12px 32px -16px rgba(16, 24, 39, 0.14);
+  --ops-overlay: rgb(0 0 0 / 0.32);
+  --ops-float-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.22), 0 2px 6px rgba(0, 0, 0, 0.06);
+  --ks-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 22px 44px -30px rgba(0, 0, 0, 0.22);
   --ks-brand: var(--ks-accent);
   --ks-brand-ink: color-mix(in oklab, var(--ks-accent) 76%, #000);
   --ks-soft: color-mix(in oklab, var(--ks-brand) 12%, var(--ops-surface));
@@ -51,44 +59,51 @@ body:has(.admin-workspace) {
 
 .dark .admin-workspace,
 .dark body:has(.admin-workspace) {
-  --ops-rail: #10161f;
-  --ops-rail-2: #232c3c;
-  --ops-rail-line: #252f40;
-  --ops-rail-ink: #edf1f7;
-  --ops-rail-muted: #a0abbd;
+  --ops-rail: #0f0f0f;
+  --cb-glass: rgba(255, 255, 255, 0.045);
+  --cb-glass-2: rgba(255, 255, 255, 0.08);
+  --cb-glass-3: #202020;
+  --cb-rim: rgba(255, 255, 255, 0.075);
+  --cb-mesh-a: rgba(255, 255, 255, 0.05);
+  --cb-mesh-b: rgba(255, 255, 255, 0.025);
+  --cb-mesh-c: rgba(255, 255, 255, 0.035);
+  --ops-rail-2: #262626;
+  --ops-rail-line: #262626;
+  --ops-rail-ink: #f2f2f2;
+  --ops-rail-muted: #a3a3a3;
 
-  --ops-bg: #0b1017;
-  --ops-surface: #151c27;
-  --ops-surface-2: #10161f;
-  --ops-sunken: #1b2331;
-  --ops-line: #252f40;
-  --ops-line-strong: #334057;
-  --ops-ink: #edf1f7;
-  --ops-ink-2: #d3dae6;
-  --ops-muted: #a0abbd;
-  --ops-faint: #8f9bb0;
+  --ops-bg: #0b0b0b;
+  --ops-surface: #1a1a1a;
+  --ops-surface-2: #161616;
+  --ops-sunken: #262626;
+  --ops-line: rgba(255, 255, 255, 0.085);
+  --ops-line-strong: rgba(255, 255, 255, 0.16);
+  --ops-ink: #ededeb;
+  --ops-ink-2: #d6d6d2;
+  --ops-muted: #a9a9a5;
+  --ops-faint: #8e8e8a;
 
-  --ops-gold: #5b8ef0;
-  --ops-gold-soft: #22324f;
-  --ops-gold-ink: #0b1017;
+  --ops-gold: #ededeb;
+  --ops-gold-soft: #2a2a2a;
+  --ops-gold-ink: #0a0a0a;
 
-  --ops-primary: #4f86ee;
-  --ops-primary-ink: #0b1017;
+  --ops-primary: #ededeb;
+  --ops-primary-ink: #111111;
 
-  --ops-ok: #3fb66d;
-  --ops-ok-soft: #15281f;
-  --ops-warn: #e0a040;
-  --ops-warn-soft: #2c2416;
-  --ops-bad: #ef6b61;
-  --ops-bad-soft: #2f1b1d;
-  --ops-info: #a08cf2;
-  --ops-info-soft: #241f3c;
+  --ops-ok: #6fd3b0;
+  --ops-ok-soft: #1d2f29;
+  --ops-warn: #e8bd62;
+  --ops-warn-soft: #322a1a;
+  --ops-bad: #f2937c;
+  --ops-bad-soft: #35221e;
+  --ops-info: #c4c4bf;
+  --ops-info-soft: #2a2a2a;
 
   --ops-overlay: rgb(0 0 0 / 0.6);
-  --ops-float-shadow: 0 2px 4px rgba(0, 0, 0, 0.4), 0 24px 60px -20px rgba(0, 0, 0, 0.8);
-  --ks-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px -16px rgba(0, 0, 0, 0.6);
-  --ks-brand: color-mix(in oklab, var(--ks-accent) 84%, #fff);
-  --ks-brand-ink: color-mix(in oklab, var(--ks-accent) 42%, #fff);
+  --ops-float-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --ks-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 24px 48px -30px rgba(0, 0, 0, 0.8);
+  --ks-brand: #ededeb;
+  --ks-brand-ink: #ffffff;
   color-scheme: dark;
 }
 
@@ -194,34 +209,27 @@ body:has(.admin-workspace) {
   --muted-foreground: var(--ops-muted);
   --border: var(--ops-line);
   --input: var(--ops-line-strong);
-  --ring: var(--ops-info);
+  --ring: var(--ks-brand);
   --popover: var(--ops-surface);
   --popover-foreground: var(--ops-ink);
 }
 #admin-main { color: var(--ops-ink); }
-#admin-main h2 { letter-spacing: -0.015em; }
 #admin-main section, #admin-main table { border-color: var(--ops-line); }
 #admin-main th { font-weight: 600; color: var(--ops-muted); }
 #admin-main :is(input, textarea)::placeholder { color: var(--ops-faint); opacity: 1; }
-#admin-main ::selection { background: var(--ops-info-soft); color: var(--ops-info); }
-#admin-main :is(input, textarea) { caret-color: var(--ops-info); }
+#admin-main ::selection { background: var(--ks-soft2); color: var(--ops-ink); }
+#admin-main :is(input, textarea) { caret-color: var(--ks-brand); }
 #admin-main * { scrollbar-width: thin; scrollbar-color: var(--ops-line-strong) transparent; }
 
 #admin-main :is(button, a, input, textarea) { transition-duration: 180ms; }
 #admin-main tbody tr { transition: background-color 160ms ease-out; }
-#admin-main tbody tr:hover { background: var(--ops-surface-2); }
-#admin-main .workflow-demo-note { color: var(--ops-muted); background: var(--ops-surface-2); }
 @media (prefers-reduced-motion: reduce) {
  #admin-main *, #admin-main *::before, #admin-main *::after { animation: none !important; transition: none !important; }
 }
 
 /* ---------------------------------------------------------------- Kestrel components */
 .admin-workspace :focus-visible { outline: none; box-shadow: 0 0 0 2px var(--ops-surface), 0 0 0 4px var(--ks-brand); }
-.ks-card {
-  position: relative; min-width: 0; background: var(--ops-surface); border-radius: 22px; padding: 20px;
-  box-shadow: var(--ks-shadow); border: 1px solid transparent;
-}
-.dark .ks-card { border-color: var(--ops-line); }
+.ks-card { position: relative; min-width: 0; border-radius: 22px; padding: 20px; border: 1px solid transparent; }
 .ks-title { font-size: 1.125rem; font-weight: 600; letter-spacing: -0.01em; }
 .ks-icon {
   display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px; color: var(--ops-muted);
@@ -239,17 +247,15 @@ body:has(.admin-workspace) {
 .ks-seg { position: relative; display: inline-flex; padding: 3px; border-radius: 999px; background: var(--ops-sunken); isolation: isolate; }
 
 /* Existing admin markup picks up the Kestrel surfaces. */
-#admin-main :is(section.border, [data-slot="card"]) {
-  border-radius: 22px; border-color: transparent; background: var(--ops-surface); box-shadow: var(--ks-shadow);
+/* Corbel panes: frosted glass with a 1px light rim, lifted by a soft long shadow. */
+#admin-main :is(section.border, [data-slot="card"], .rounded-lg.border:is(.bg-background, .bg-ops-surface), .ks-card) {
+  border-radius: 22px; border-color: transparent; background: var(--cb-glass);
+  box-shadow: inset 0 0 0 1px var(--cb-rim), var(--ks-shadow);
 }
-.dark #admin-main :is(section.border, [data-slot="card"]) { border-color: var(--ops-line); }
-#admin-main :is(section.border, [data-slot="card"]) :is(section.border, [data-slot="card"]) {
+#admin-main :is(section.border, [data-slot="card"], .rounded-lg.border:is(.bg-background, .bg-ops-surface))
+  :is(section.border, [data-slot="card"], .rounded-lg.border:is(.bg-background, .bg-ops-surface)) {
   border-radius: 16px; box-shadow: none; border-color: var(--ops-line); background: var(--ops-surface);
 }
-#admin-main h2 { font-weight: 600; letter-spacing: -0.01em; }
-#admin-main table { font-size: 14px; }
-#admin-main thead th { font-size: 13px; font-weight: 500; color: var(--ops-muted); }
-#admin-main tbody tr:hover { background: var(--ops-sunken); }
 @media (prefers-reduced-motion: reduce) {
   .ks-live i::after { animation: none; }
 }
@@ -259,7 +265,7 @@ body:has(.admin-workspace) {
 :where(.admin-workspace, .admin-content-theme) [data-slot="switch"] {
   --track-w: 40px; --track-h: 24px; --knob: 18px; --stretch: 6px;
   position: relative; display: inline-flex; flex: none; width: var(--track-w); height: var(--track-h);
-  border-radius: 999px; background: var(--ops-line-strong); transition: background-color 0.32s;
+  border-radius: 999px; background: var(--ops-line-strong); transition: background-color 0.2s ease-out;
 }
 :where(.admin-workspace, .admin-content-theme) [data-slot="switch"][data-size="sm"] {
   --track-w: 32px; --track-h: 20px; --knob: 14px; --stretch: 5px;
@@ -268,7 +274,7 @@ body:has(.admin-workspace) {
 :where(.admin-workspace, .admin-content-theme) [data-slot="switch-thumb"] {
   position: absolute; top: 3px; left: 3px; width: var(--knob); height: var(--knob); border-radius: 999px;
   background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
-  transition: left 0.5s cubic-bezier(0.3, 1.45, 0.5, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: left 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 :where(.admin-workspace, .admin-content-theme) [data-slot="switch"][data-state="checked"] [data-slot="switch-thumb"] {
   left: calc(100% - var(--knob) - 3px);
@@ -293,20 +299,102 @@ body:has(.admin-workspace) section[aria-labelledby="cookie-consent-title"] { dis
 /* Origin-aware menus: open by scaling out of the trigger's edge (Radix sets the origin). */
 @media (prefers-reduced-motion: no-preference) {
   body:has(.admin-workspace) :is([data-slot="dropdown-menu-content"], [data-slot="popover-content"], [data-slot="select-content"], [data-slot="tooltip-content"])[data-state="open"] {
-    animation: ks-origin-in 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    animation: ks-origin-in 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   }
   body:has(.admin-workspace) :is([data-slot="dropdown-menu-content"], [data-slot="popover-content"], [data-slot="select-content"])[data-state="closed"] {
-    animation: ks-origin-out 0.14s ease-in forwards;
+    animation: ks-origin-out 0.12s ease-in forwards;
   }
 }
-@keyframes ks-origin-in { from { opacity: 0; transform: scale(0.88); } }
-@keyframes ks-origin-out { to { opacity: 0; transform: scale(0.94); } }
+@keyframes ks-origin-in { from { opacity: 0; transform: translateY(-4px) scale(0.95); } }
+@keyframes ks-origin-out { to { opacity: 0; transform: translateY(-2px) scale(0.97); } }
 
 /* Magnetic primary buttons (offsets set by the Button component). */
 @media (prefers-reduced-motion: no-preference) {
   [data-slot="button"][data-magnetic] {
     translate: var(--mx, 0px) var(--my, 0px);
-    transition: translate 0.45s cubic-bezier(0.22, 1, 0.36, 1), scale 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    transition: translate 0.3s cubic-bezier(0.22, 1, 0.36, 1), scale 0.08s ease-out,
       background-color 0.18s, box-shadow 0.18s;
   }
 }
+
+/* Craft pass (UI audit rules 10, 11, 13, 16, 19, 34, 36). */
+#admin-main,
+body:has(.admin-workspace) [data-slot$="-content"] { font-variant-numeric: tabular-nums; }
+#admin-main :is(h1, h2, h3, h4),
+body:has(.admin-workspace) [data-slot$="-content"] :is(h1, h2, h3) { text-wrap: balance; }
+#admin-main p { max-width: 75ch; text-wrap: pretty; }
+/* Nested cards sit inside a padded 22px card, so their corners follow it in (outer radius - inset). */
+#admin-main :is(section.border, [data-slot="card"], .rounded-lg.border:is(.bg-background, .bg-ops-surface))
+  :is(section.border, [data-slot="card"], .rounded-lg.border:is(.bg-background, .bg-ops-surface)) { border-radius: 14px; }
+@media (prefers-reduced-motion: no-preference) {
+  /* Rows cascade in on first paint; the cap keeps long tables from feeling slow. */
+  #admin-main tbody tr { animation: ks-row-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  #admin-main tbody tr:nth-child(2) { animation-delay: 40ms; }
+  #admin-main tbody tr:nth-child(3) { animation-delay: 80ms; }
+  #admin-main tbody tr:nth-child(4) { animation-delay: 120ms; }
+  #admin-main tbody tr:nth-child(5) { animation-delay: 160ms; }
+  #admin-main tbody tr:nth-child(6) { animation-delay: 200ms; }
+  #admin-main tbody tr:nth-child(n + 7) { animation-delay: 240ms; }
+  /* Follow-through: dialog contents settle just after the panel. */
+  body:has(.admin-workspace) [data-slot="dialog-content"][data-state="open"] > * {
+    animation: ks-follow 0.24s 30ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  /* Masked scroll edges on horizontal overflow (tables on small screens). */
+  @supports (animation-timeline: scroll()) {
+    #admin-main .overflow-x-auto {
+      animation: ks-edge-mask linear both;
+      animation-timeline: scroll(self inline);
+    }
+  }
+}
+@keyframes ks-row-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes ks-follow { from { opacity: 0; transform: translateY(4px); } }
+@keyframes ks-edge-mask {
+  0% { mask-image: linear-gradient(90deg, #000 88%, transparent); }
+  1%, 99% { mask-image: linear-gradient(90deg, transparent, #000 8%, #000 88%, transparent); }
+  100% { mask-image: linear-gradient(90deg, transparent, #000 8%); }
+}
+
+/* Corbel: soft mesh behind the glass panes (still in mono; drifts slowly). */
+/* Only the page shell carries it: dialogs and menus reuse .admin-workspace and must stay plain. */
+.ks-mesh { isolation: isolate; }
+.ks-mesh::before {
+  content: ""; position: fixed; inset: -10vmax; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(closest-side, var(--cb-mesh-a), transparent) -18vmax -24vmax / 62vmax 62vmax no-repeat,
+    radial-gradient(closest-side, var(--cb-mesh-c), transparent) calc(100% - 8vmax) -16vmax / 46vmax 46vmax no-repeat,
+    radial-gradient(closest-side, var(--cb-mesh-b), transparent) calc(100% + 24vmax) calc(100% + 30vmax) / 70vmax 70vmax no-repeat;
+  filter: blur(40px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ks-mesh::before { animation: cb-drift 28s ease-in-out infinite alternate; }
+}
+@keyframes cb-drift { to { transform: translate3d(3vmax, 2vmax, 0) scale(1.05); } }
+
+/* Corbel type: big tight titles, semibold section heads. */
+#admin-main h1 { font-size: clamp(28px, 2.4vw, 38px); font-weight: 600; line-height: 1.04; letter-spacing: -0.025em; }
+#admin-main h2 { font-weight: 600; letter-spacing: -0.01em; }
+
+/* Corbel tables: tinted header row, roomy 52px rows, hairline dividers. */
+#admin-main table { font-size: 13.5px; }
+#admin-main thead tr { background: color-mix(in srgb, var(--ops-surface-2) 70%, transparent); }
+#admin-main thead th { font-size: 12px; font-weight: 600; color: var(--ops-muted); height: 40px; }
+#admin-main tbody td { height: 52px; }
+#admin-main tbody tr:hover { background: color-mix(in srgb, var(--cb-glass-3) 60%, transparent); }
+
+/* Corbel KPI tiles: separate glass tiles that lift on hover; the lead tile is solid ink and
+   re-points the tokens its contents read, so everything inside flips to light. */
+.cb-tile {
+  border-radius: 22px; background: var(--cb-glass); box-shadow: inset 0 0 0 1px var(--cb-rim), var(--ks-shadow);
+  transition: translate 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s;
+}
+@media (prefers-reduced-motion: no-preference) { .cb-tile:hover { translate: 0 -3px; } }
+.cb-tile-ink {
+  --foreground: var(--ops-bg); --muted-foreground: color-mix(in srgb, var(--ops-bg) 76%, transparent);
+  --primary: var(--ops-bg); --muted: color-mix(in srgb, var(--ops-bg) 14%, transparent);
+  --destructive: #ffb3a1;
+  background: var(--ops-ink); color: var(--ops-bg); box-shadow: var(--ks-shadow);
+}
+
+/* Native checkboxes, radios and ranges follow the ink accent, not browser blue. */
+#admin-main, body:has(.admin-workspace) [data-slot$="-content"] { accent-color: var(--ops-ink); }

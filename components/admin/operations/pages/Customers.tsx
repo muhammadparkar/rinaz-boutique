@@ -63,7 +63,7 @@ export function Customers() {
 			if (s === "new") return c.joinedAt > Date.now() - 30 * 86_400_000;
 			if (s === "repeat") return st(c.id).orders > 1;
 			if (s === "private") return c.privateClient;
-			if (s === "vip") return st(c.id).spent >= 5000;
+			if (s === "vip") return st(c.id).spent >= 500_000;
 			if (s === "blocked") return c.status === "blocked";
 			return true;
 		},
@@ -158,7 +158,7 @@ export function Customers() {
 								label: "Repeat buyers",
 								count: customers.filter((c) => inSeg(c, "repeat")).length,
 							},
-							{ value: "vip", label: "Spent $5k+", count: customers.filter((c) => inSeg(c, "vip")).length },
+							{ value: "vip", label: "Spent ₹5L+", count: customers.filter((c) => inSeg(c, "vip")).length },
 							{ value: "new", label: "New, 30 days", count: customers.filter((c) => inSeg(c, "new")).length },
 							{
 								value: "blocked",

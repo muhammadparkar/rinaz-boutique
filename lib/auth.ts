@@ -9,9 +9,16 @@ export function getAuth() {
 	}
 	if (process.env.BETTER_AUTH_SECRET.length < 32)
 		throw new Error("BETTER_AUTH_SECRET must contain at least 32 characters");
+	// On Vercel without BETTER_AUTH_URL the deployment's own domains must count as the site, or
+	// every sign-in from the live domain is rejected as coming from a foreign origin.
+	const vercel = [process.env.VERCEL_PROJECT_PRODUCTION_URL, process.env.VERCEL_URL]
+		.filter(Boolean)
+		.map((host) => `https://${host}`);
 	return betterAuth({
 		secret: process.env.BETTER_AUTH_SECRET,
-		baseURL: process.env.BETTER_AUTH_URL ?? process.env.NEXT_PUBLIC_URL ?? "http://localhost:3000",
+		baseURL:
+			process.env.BETTER_AUTH_URL ?? process.env.NEXT_PUBLIC_URL ?? vercel[0] ?? "http://localhost:3000",
+		trustedOrigins: vercel,
 		database: drizzleAdapter(getDb(), {
 			provider: "pg",
 			schema: {

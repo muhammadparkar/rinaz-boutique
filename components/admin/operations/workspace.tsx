@@ -1,8 +1,8 @@
 "use client";
-import { useEffect, useState } from "react";
-import { cn } from "@/lib/utils";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Dashboard as CatalogDashboard } from "../dashboard";
 import { useAdmin } from "../provider";
+import { AdminWorkspaceSkeleton } from "../skeleton";
 import { syncWorkflowCatalog } from "./catalog-bridge";
 import { Analytics } from "./pages/Analytics";
 import { Appointments } from "./pages/Appointments";
@@ -52,9 +52,18 @@ export function OperationsStorage() {
 		</p>
 	) : null;
 }
+const noSubscribe = () => () => {};
 export function OperationsWorkspace({ module, id, tab }: { module: Workflow; id?: string; tab?: string }) {
 	const { role } = useAdmin();
+	// Sample workflows live in this browser's storage and read the clock while rendering, so the
+	// server can never reproduce them: render them in the browser only (skeleton on the server).
+	const inBrowser = useSyncExternalStore(
+		noSubscribe,
+		() => true,
+		() => false,
+	);
 	const Component = modules[module];
+	if (!inBrowser) return <AdminWorkspaceSkeleton />;
 	if (module === "dashboard" && role !== "Owner" && role !== "Operations") return <CatalogDashboard />;
 	if (role !== "Owner" && role !== "Operations")
 		return <p className="py-8">Switch to Owner or Operations to access demo workflows.</p>;
@@ -62,16 +71,6 @@ export function OperationsWorkspace({ module, id, tab }: { module: Workflow; id?
 		return <p className="py-8">Only Owner can change demo settings.</p>;
 	return (
 		<div className="operations-content text-ops-ink">
-			<p
-				role="status"
-				className={cn(
-					"workflow-demo-note mb-6 rounded-lg border border-border/60 bg-muted/50 px-4 py-2.5 text-xs text-muted-foreground leading-relaxed",
-					module === "settings" && "mx-auto max-w-4xl",
-				)}
-			>
-				Sample workflows — saved in this browser. Refunds, messages, bookings, and settings simulate changes
-				only; no backend calls or money transfers.
-			</p>
 			<RouteParams value={{ id: id ?? "", tab: tab ?? "store" }}>
 				<div key={`${module}-${id}-${tab}`}>
 					<ComponentSwitch component={Component} module={module} id={id} />

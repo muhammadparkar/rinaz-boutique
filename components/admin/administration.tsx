@@ -73,10 +73,10 @@ export function Administration() {
 					files stay in IndexedDB on this browser and may be missing when importing elsewhere.
 				</p>
 				<div className="flex flex-wrap gap-3">
-					<Button variant="outline" onClick={exportData}>
+					<Button variant="outline" size="sm" onClick={exportData}>
 						Export JSON
 					</Button>
-					<Button variant="outline" onClick={() => input.current?.click()}>
+					<Button variant="outline" size="sm" onClick={() => input.current?.click()}>
 						Import JSON
 					</Button>
 					<input

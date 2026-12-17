@@ -53,7 +53,7 @@ export function HoldButton({
 	const cancel = () => {
 		if (done.current) return;
 		run.current?.stop();
-		animate(progress, 0, { type: "spring", bounce: 0.25, duration: 0.45 });
+		animate(progress, 0, { type: "spring", bounce: 0, duration: 0.3 });
 	};
 
 	return (
@@ -75,7 +75,7 @@ export function HoldButton({
 				if (event.key === "Enter" || event.key === " ") cancel();
 			}}
 			className={cn(
-				"relative isolate inline-flex h-[38px] items-center justify-center overflow-hidden rounded-full bg-ops-bad-soft px-4 text-sm font-medium text-ops-bad select-none disabled:opacity-60",
+				"relative isolate inline-flex h-10 items-center justify-center overflow-hidden rounded-full bg-ops-bad-soft px-4 text-[13.5px] font-semibold text-ops-bad select-none disabled:opacity-60",
 				className,
 			)}
 		>
@@ -130,17 +130,17 @@ export function ActionButton({
 			onClick={run}
 			aria-busy={phase === "busy"}
 			animate={phase === "failed" ? { x: [0, -7, 7, -5, 5, -2, 0] } : { x: 0 }}
-			transition={{ layout: { type: "spring", bounce: 0, duration: 0.4 }, x: { duration: 0.45 } }}
+			transition={{ layout: { type: "spring", bounce: 0, duration: 0.26 }, x: { duration: 0.36 } }}
 			className={cn(
-				"relative inline-flex h-[38px] items-center justify-center gap-2 overflow-hidden rounded-full text-sm font-medium whitespace-nowrap transition-colors duration-300 disabled:cursor-default",
-				compact ? "w-[38px] px-0" : "px-4",
+				"relative inline-flex h-10 items-center justify-center gap-[7px] overflow-hidden rounded-full text-[13.5px] font-semibold whitespace-nowrap transition-colors duration-300 disabled:cursor-default",
+				compact ? "w-10 px-0" : "px-4",
 				phase === "done"
 					? "bg-ops-ok text-white"
 					: phase === "failed"
 						? "bg-ops-bad text-white"
 						: variant === "primary"
-							? "bg-ks-brand text-white shadow-[0_8px_20px_-10px_color-mix(in_oklab,var(--ks-brand)_80%,transparent)] hover:bg-[color-mix(in_oklab,var(--ks-brand)_88%,var(--ops-ink))]"
-							: "border border-ops-line-strong text-ops-ink hover:bg-ops-sunken",
+							? "bg-ops-primary text-ops-primary-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] hover:bg-[color-mix(in_srgb,var(--ops-primary)_84%,var(--ops-muted))]"
+							: "bg-[var(--cb-glass-2)] text-ops-ink shadow-[inset_0_0_0_1px_var(--ops-line-strong)] hover:bg-[var(--cb-glass-3)]",
 				className,
 			)}
 		>

@@ -7,6 +7,7 @@ import {
 	LogOut,
 	Moon,
 	PanelLeft,
+	RefreshCw,
 	Settings,
 	ShieldCheck,
 	Sparkles,
@@ -40,7 +41,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import type { Role } from "@/lib/admin/model";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
-import { EASE, Mark, SMOOTH } from "./kestrel";
+import { EASE, Logo, Mark, SMOOTH } from "./kestrel";
 import { AdminSearch, AdminNavigation as Navigation, useVisibleGroups } from "./navigation";
 import { Toasts } from "./operations/components/ui";
 import { OperationsStorage } from "./operations/workspace";
@@ -215,12 +216,45 @@ function PageTransition({ children }: { children: React.ReactNode }) {
 	return (
 		<motion.div
 			key={path}
-			initial={{ opacity: 0, y: 14 }}
+			initial={{ opacity: 0, y: 6 }}
 			animate={{ opacity: 1, y: 0 }}
-			transition={{ duration: 0.5, ease: EASE }}
+			transition={{ duration: 0.26, ease: EASE }}
 		>
 			{children}
 		</motion.div>
+	);
+}
+
+/** "Last synced …" in the middle of the top bar; the button reloads the workspace from the database. */
+function SyncStatus() {
+	const { syncedAt, sync } = useAdmin();
+	const [now, setNow] = useState(syncedAt);
+	const [busy, setBusy] = useState(false);
+	// A sync sets syncedAt past `now`, which reads as "now" until the next tick.
+	useEffect(() => {
+		const id = setInterval(() => setNow(Date.now()), 30_000);
+		return () => clearInterval(id);
+	}, []);
+	const mins = Math.floor((now - syncedAt) / 60_000);
+	const label = mins < 1 ? "now" : mins < 60 ? `${mins} min ago` : `${Math.floor(mins / 60)} h ago`;
+	return (
+		<div className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 text-[13px] text-ops-muted md:flex">
+			<span aria-live="polite">Last synced {label}</span>
+			<button
+				type="button"
+				className="ks-icon"
+				aria-label="Sync now"
+				title="Sync now"
+				disabled={busy}
+				onClick={async () => {
+					setBusy(true);
+					await sync();
+					setBusy(false);
+				}}
+			>
+				<RefreshCw size={16} aria-hidden className={cn(busy && "animate-spin")} />
+			</button>
+		</div>
 	);
 }
 
@@ -261,11 +295,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 					LU
 				</button>
 			</DropdownMenuTrigger>
-			<DropdownMenuContent
-				align="end"
-				sideOffset={8}
-				className="admin-content-theme w-60 rounded-[14px] border border-ops-line p-1.5 shadow-ops-float"
-			>
+			<DropdownMenuContent align="end" sideOffset={8} className="w-60">
 				<DropdownMenuLabel className="px-2.5 py-2 font-normal">
 					<p className="text-sm font-semibold text-ops-ink">Login user</p>
 					<p className="text-xs text-ops-muted">{role} account</p>
@@ -298,7 +328,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
 	return (
 		<MotionConfig reducedMotion="user">
-			<div className="admin-workspace flex min-h-screen bg-ops-bg text-ops-ink">
+			<div className="admin-workspace ks-mesh flex min-h-screen bg-ops-bg text-ops-ink">
 				<a
 					href="#admin-main"
 					className="sr-only focus:not-sr-only focus:fixed focus:z-[100] focus:bg-ops-surface focus:p-4"
@@ -319,10 +349,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 						aria-label="RINAZ administration home"
 						className={cn("mb-2 flex h-11 flex-none items-center gap-2.5", rail ? "justify-center" : "px-2")}
 					>
-						<Mark />
-						{!rail && (
-							<span className="text-lg font-semibold tracking-[-0.01em] whitespace-nowrap">RINAZ</span>
-						)}
+						{rail ? <Mark /> : <Logo />}
 					</Link>
 					<div className="admin-scroll -mr-1 min-h-0 flex-1 overflow-x-hidden overflow-y-auto pr-1">
 						<Suspense fallback={null}>
@@ -367,6 +394,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 						<Suspense fallback={null}>
 							<Breadcrumb />
 						</Suspense>
+						<SyncStatus />
 						<div className="ml-auto flex items-center gap-1.5">
 							<AdminSearch />
 							<Button asChild variant="outline" size="sm" className="hidden md:inline-flex">
@@ -406,7 +434,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 						className="admin-content-theme mx-auto w-full max-w-[100rem] flex-1 px-4 pb-28 sm:px-5 lg:px-6 lg:pb-12"
 					>
 						{/* Skeleton handoff: skeleton and page share one grid cell and cross-fade. */}
-						<div className="grid *:col-start-1 *:row-start-1">
+						<div className="grid *:col-start-1 *:row-start-1 *:min-w-0">
 							<AnimatePresence>
 								{!ready && (
 									<motion.div
@@ -423,7 +451,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 								inert={!ready}
 								initial={false}
 								animate={{ opacity: ready ? 1 : 0 }}
-								transition={{ duration: 0.45, ease: EASE }}
+								transition={{ duration: 0.2, ease: EASE }}
 							>
 								<PageTransition>{children}</PageTransition>
 							</motion.div>
@@ -437,8 +465,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 				<Sheet open={moreOpen} onOpenChange={setMoreOpen}>
 					<SheetContent side="left" className="admin-workspace w-[280px] bg-ops-rail p-3 text-ops-ink">
 						<SheetHeader className="flex-row items-center gap-2.5 px-2">
-							<Mark size={32} />
-							<SheetTitle className="text-lg font-semibold">RINAZ</SheetTitle>
+							<Logo height={28} />
+							<SheetTitle className="sr-only">RINAZ</SheetTitle>
 							<SheetDescription className="sr-only">All admin sections</SheetDescription>
 						</SheetHeader>
 						<div className="min-h-0 flex-1 overflow-y-auto">
@@ -456,8 +484,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 				<Toasts />
 
 				<Dialog open={profileOpen} onOpenChange={setProfileOpen}>
-					<DialogContent className="admin-content-theme max-w-md overflow-hidden rounded-[22px] border border-ops-line p-0 shadow-ops-float">
-						<div className="relative overflow-hidden bg-[radial-gradient(120%_100%_at_100%_0%,color-mix(in_oklab,var(--ks-accent)_60%,transparent),transparent_62%),linear-gradient(145deg,color-mix(in_oklab,var(--ks-accent)_52%,#061021),color-mix(in_oklab,var(--ks-accent)_20%,#03070f))] p-6 text-[#f3f6fb]">
+					<DialogContent className="max-w-md overflow-hidden rounded-[22px] border border-ops-line p-0 shadow-ops-float">
+						<div className="relative overflow-hidden bg-[radial-gradient(120%_100%_at_100%_0%,color-mix(in_oklab,var(--ks-accent)_60%,transparent),transparent_62%),linear-gradient(145deg,color-mix(in_oklab,var(--ks-accent)_52%,#1a1a1a),color-mix(in_oklab,var(--ks-accent)_20%,#000000))] p-6 text-white">
 							<div className="flex items-center gap-4">
 								<div className="grid size-14 flex-none place-items-center rounded-2xl bg-white/15 text-lg font-semibold ring-1 ring-white/25">
 									LU

@@ -116,6 +116,7 @@ export default async function Home() {
 					title={item.title}
 					description=""
 					viewAllHref={item.href}
+					placeholders={4}
 					products={item.productIds.flatMap((id) => catalog.data.filter((product) => product.id === id))}
 				/>
 			</Suspense>

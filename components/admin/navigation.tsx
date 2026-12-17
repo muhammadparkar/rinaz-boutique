@@ -146,7 +146,7 @@ export function AdminNavigation({ collapsed, onNavigate }: { collapsed: boolean;
 	const pill = (radius: string) => (
 		<motion.span
 			layoutId={`${uid}-pill`}
-			className={cn("absolute inset-0 bg-ks-soft2", radius)}
+			className={cn("absolute inset-0 bg-ops-ink shadow-[0_8px_18px_-10px_rgb(0_0_0/0.45)]", radius)}
 			transition={SMOOTH}
 		/>
 	);
@@ -165,10 +165,10 @@ export function AdminNavigation({ collapsed, onNavigate }: { collapsed: boolean;
 						// The pill sits on the group row unless one of its open children holds it.
 						const groupPill = here && (!expanded || !childOn);
 						const rowCls = cn(
-							"group relative flex h-10 w-full items-center gap-3 rounded-[14px] text-left text-[15px] font-medium transition-colors select-none",
+							"group relative flex h-10 w-full items-center gap-3 rounded-[14px] text-left text-[14px] font-medium transition-colors select-none",
 							collapsed ? "justify-center px-0" : "px-3",
 							groupPill
-								? "font-semibold text-ks-brand-ink"
+								? "font-semibold text-ops-bg"
 								: here
 									? "text-ops-ink"
 									: "text-ops-rail-muted hover:bg-ops-rail-2 hover:text-ops-ink",
@@ -179,7 +179,7 @@ export function AdminNavigation({ collapsed, onNavigate }: { collapsed: boolean;
 								strokeWidth={1.7}
 								className={cn(
 									"relative flex-none transition-transform duration-300 group-hover:-translate-y-px",
-									groupPill && "text-ks-brand",
+									groupPill && "text-ops-bg",
 								)}
 								aria-hidden
 							/>
@@ -263,9 +263,9 @@ export function AdminNavigation({ collapsed, onNavigate }: { collapsed: boolean;
 															onClick={onNavigate}
 															aria-current={isCurrent ? "page" : undefined}
 															className={cn(
-																"relative flex h-9 w-full items-center rounded-[12px] pl-[42px] pr-3 text-sm transition-colors",
+																"relative flex h-9 w-full items-center rounded-[12px] pl-[42px] pr-3 text-[13.5px] transition-colors",
 																isCurrent
-																	? "font-semibold text-ks-brand-ink"
+																	? "font-semibold text-ops-bg"
 																	: "font-medium text-ops-rail-muted hover:bg-ops-rail-2 hover:text-ops-ink",
 															)}
 														>
@@ -342,10 +342,10 @@ export function AdminSearch() {
 			<motion.div
 				initial={false}
 				animate={{ width: open ? 300 : 36 }}
-				transition={{ type: "spring", bounce: 0, duration: 0.4 }}
+				transition={{ type: "spring", bounce: 0, duration: 0.26 }}
 				className={cn(
 					"flex h-9 items-center overflow-hidden rounded-full border bg-ops-surface",
-					open ? "border-ks-brand shadow-[0_0_0_3px_var(--ks-soft2)]" : "border-ops-line",
+					open ? "border-ops-ink" : "border-ops-line",
 				)}
 			>
 				<button
@@ -384,7 +384,7 @@ export function AdminSearch() {
 								key={`${result.href}-${result.label}`}
 								href={result.href}
 								onClick={close}
-								className="block rounded-[9px] px-2.5 py-2 text-sm font-medium text-ops-ink transition-colors hover:bg-ops-sunken focus-visible:bg-ops-sunken"
+								className="block rounded-[8px] px-2.5 py-2 text-sm font-medium text-ops-ink transition-colors hover:bg-ops-sunken focus-visible:bg-ops-sunken"
 							>
 								{result.label}
 							</Link>

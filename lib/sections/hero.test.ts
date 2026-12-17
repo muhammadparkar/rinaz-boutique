@@ -6,7 +6,7 @@ import { type HeroPanel, heroSchema, legacyHeroPanels, reconcileHeroPanels } fro
 const panel = (n: number): HeroPanel => ({
 	id: `p${n}`,
 	label: `Panel ${n}`,
-	href: `/category/c${n}`,
+	href: `/collection/c${n}`,
 	image: "",
 	fullLength: false,
 });
@@ -32,4 +32,20 @@ test("the storefront hero renders the CMS panels in their saved order", async ()
 	const content = { ...snapshot.content, heroPanels: [panel(2), panel(1)] };
 	const sections = heroSections({ content, categories: snapshot.categories }, []);
 	expect(sections.map((s) => s.label)).toEqual(["Panel 2", "Panel 1"]);
+});
+
+test("panels for hidden or deleted categories are left out of the storefront hero", async () => {
+	const { snapshot } = await getAdminSeed();
+	const [shown, hidden] = snapshot.categories;
+	if (!shown || !hidden) throw new Error("seed needs two categories");
+	const content = {
+		...snapshot.content,
+		heroPanels: [
+			{ ...panel(1), href: `/category/${shown.slug}` },
+			{ ...panel(2), href: `/category/${hidden.slug}` },
+			{ ...panel(3), href: "/category/deleted" },
+		],
+	};
+	const categories = snapshot.categories.map((c) => (c.id === hidden.id ? { ...c, active: false } : c));
+	expect(heroSections({ content, categories }, []).map((s) => s.label)).toEqual(["Panel 1"]);
 });

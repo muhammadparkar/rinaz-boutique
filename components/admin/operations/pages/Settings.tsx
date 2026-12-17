@@ -159,10 +159,6 @@ function StoreTab() {
 			</Panel>
 
 			<Panel title="Currency" className="mt-4">
-				<Undecided>
-					The base currency is not confirmed yet. Prices, reports and refunds use it. Changing it later does
-					not convert existing prices.
-				</Undecided>
 				<div className="grid gap-4 sm:grid-cols-2">
 					<Field label="Base currency" htmlFor="st-cur" hint="Prices are entered and reported in this">
 						<Select
@@ -212,7 +208,7 @@ function StoreTab() {
 
 			<Panel
 				title="Dashboard targets"
-				description="Each is drawn as a gold tape on the dashboard. Monthly figures scale the daily targets."
+				description="Each is drawn as a progress bar on the dashboard. Monthly figures scale the daily targets."
 				className="mt-4"
 			>
 				<div className="grid gap-4 sm:grid-cols-2">

@@ -4,6 +4,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { Suspense } from "react";
 import { ListingPagination } from "@/components/listing-pagination";
 import { ListingShell } from "@/components/listing-shell";
+import { placeholderCards } from "@/components/placeholder-card";
 import { ProductCard } from "@/components/product-card";
 import { ProductGridSkeleton } from "@/components/product-grid-skeleton";
 import { commerce } from "@/lib/commerce";
@@ -106,6 +107,16 @@ async function CategoryProducts({
 		priceMax: filters.priceMax ? Number(filters.priceMax) : undefined,
 		vts: filters.vts,
 	});
+
+	// A category with no products yet keeps its grid: placeholders until real pieces are added.
+	const { page: _page, sort: _sort, ...narrowing } = filters;
+	if (result.data.length === 0 && currentPage === 1 && !Object.values(narrowing).some(Boolean)) {
+		return (
+			<div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-10 xl:grid-cols-3">
+				{placeholderCards(6)}
+			</div>
+		);
+	}
 
 	if (result.data.length === 0) {
 		return (

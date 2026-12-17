@@ -31,5 +31,6 @@ test("draft enablement, category names and selected products drive shared previe
 	expect(items.some((item) => item.section.type === "hero")).toBe(false);
 	const abayas = items.find((item) => item.id === "category-haute-abayas");
 	expect(abayas?.kind === "rail" && abayas.title).toBe("Draft Abayas");
-	expect(abayas?.kind === "rail" && abayas.productIds.length).toBeGreaterThan(0);
+	// No abayas in the catalog yet: the rail stays and the storefront fills it with placeholders.
+	expect(abayas?.kind === "rail" && abayas.productIds).toEqual([]);
 });

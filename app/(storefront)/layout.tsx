@@ -16,6 +16,7 @@ import { getCartCookieJson } from "@/lib/cookies";
 import { getStoredCart } from "@/lib/db/cart";
 import { StoreJsonLd } from "@/lib/json-ld";
 import { getStoreConfig } from "@/lib/store-config";
+import { liveMenu } from "@/lib/storefront-navigation";
 
 async function getInitialCart() {
 	const cartCookie = await getCartCookieJson();
@@ -47,7 +48,8 @@ async function CartProviderWrapper({ children }: { children: React.ReactNode }) 
 	// leave the page blank until the server responds. The other half of the rule: no
 	// <Suspense> around this component either — the boundary itself is what streams the
 	// chrome out of the shell, whether or not anything inside it is request-time.
-	const [storeConfig, { content }] = await Promise.all([getStoreConfig(), getPublishedSnapshot()]);
+	const [storeConfig, snapshot] = await Promise.all([getStoreConfig(), getPublishedSnapshot()]);
+	const { content } = snapshot;
 
 	return (
 		<StoreConfigProvider value={storeConfig}>
@@ -61,7 +63,7 @@ async function CartProviderWrapper({ children }: { children: React.ReactNode }) 
 							{content.announcement.text}
 						</a>
 					)}
-					<StorefrontHeader links={content.navigation} />
+					<StorefrontHeader links={liveMenu(snapshot)} />
 					<main className="flex-1">{children}</main>
 					<Suspense fallback={<Footer />}>
 						<StorefrontFooterVisibility>

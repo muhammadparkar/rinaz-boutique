@@ -1060,7 +1060,7 @@ export const coupons: Coupon[] = [
 export const discounts: Discount[] = [
 	{
 		id: "dsc_1",
-		name: "Complimentary gift box over $400",
+		name: "Complimentary gift box over ₹33,400",
 		kind: "free_gift",
 		value: 0,
 		buyQty: 0,
@@ -1113,7 +1113,7 @@ export const banners: Banner[] = [
 	{
 		id: "bn_1",
 		placement: "announcement",
-		title: "Complimentary insured DHL Express on orders over $400",
+		title: "Complimentary insured DHL Express on orders over ₹33,400",
 		subtitle: "",
 		ctaLabel: "",
 		ctaLink: "/shipping",
@@ -1451,7 +1451,7 @@ export const pages: CmsPage[] = [
 		slug: "shipping",
 		status: "published",
 		updatedAt: NOW - 50 * DAY,
-		body: "Complimentary insured DHL Express on orders over $400, delivered within 2 to 3 business days.",
+		body: "Complimentary insured DHL Express on orders over ₹33,400, delivered within 2 to 3 business days.",
 		seoTitle: "Shipping | RINAZ STUDIO",
 		seoDescription: "Insured worldwide delivery.",
 	},
@@ -1509,7 +1509,7 @@ export const faqs: Faq[] = [
 		id: "f2",
 		group: "Orders & delivery",
 		q: "Is shipping free?",
-		a: "Complimentary insured courier on orders over $400.",
+		a: "Complimentary insured courier on orders over ₹33,400.",
 		visible: true,
 	},
 	{

@@ -20,12 +20,14 @@
 	--input: var(--ops-line-strong);
 	--ring: var(--ks-brand);
 	--chart-1: var(--ks-brand);
-	--chart-2: #d4932c;
-	--chart-3: #d4486f;
-	--chart-4: #1f8a4c;
-	--chart-5: #97a2b4;
+	--chart-2: #737373;
+	--chart-3: var(--ops-ink);
+	--chart-4: #404040;
+	--chart-5: #a3a3a3;
 	font-family: var(--font-admin-content-family), ui-sans-serif, system-ui, sans-serif;
-	font-size: 15px;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 1.45;
 	-webkit-font-smoothing: antialiased;
 }
 
@@ -45,4 +47,10 @@
 
 @theme inline {
 	--font-heading: var(--font-admin-content-family);
+}
+
+/* The admin frame (sidebar, top bar, phone tab bar) uses the same face as the content. */
+.admin-workspace {
+	font-family: var(--font-admin-content-family), ui-sans-serif, system-ui, sans-serif;
+	-webkit-font-smoothing: antialiased;
 }

@@ -139,7 +139,7 @@ export function validateSnapshot(snapshot: Snapshot) {
 				v.images.some((src) => !safeImage(src))
 			)
 				throw new Error(
-					"Variants need a SKU, label, valid minor-unit prices (sale ≤ original), and nonnegative whole stock.",
+					"Each variant needs a SKU, a label, a price no higher than its original price, and a stock count of 0 or more.",
 				);
 			return v;
 		});

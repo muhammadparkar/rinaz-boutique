@@ -5,30 +5,30 @@ import { cn } from "cn";
 import { Slot } from "radix-ui";
 import type * as React from "react";
 
-// Kestrel buttons: full pills, 14px medium text, a soft press-in on click.
+// Corbel buttons: full pills, 13.5px semibold; ink primary, frosted outline.
 const buttonVariants = cva(
-	"group/button inline-flex shrink-0 items-center justify-center rounded-full border border-transparent bg-clip-padding font-medium whitespace-nowrap transition-[transform,background-color,color,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] outline-none select-none active:not-aria-[haspopup]:scale-[0.97] disabled:pointer-events-none disabled:opacity-60 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+	"group/button inline-flex shrink-0 items-center justify-center rounded-full border border-transparent bg-clip-padding font-semibold whitespace-nowrap transition-[transform,background-color,color,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] outline-none select-none active:not-aria-[haspopup]:scale-[0.97] active:duration-75 disabled:pointer-events-none disabled:opacity-60 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
 	{
 		variants: {
 			variant: {
 				default:
-					"bg-ks-brand text-white shadow-[0_8px_20px_-10px_color-mix(in_oklab,var(--ks-brand)_80%,transparent)] hover:bg-[color-mix(in_oklab,var(--ks-brand)_88%,var(--ops-ink))]",
+					"bg-ops-primary text-ops-primary-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] hover:bg-[color-mix(in_srgb,var(--ops-primary)_84%,var(--ops-muted))]",
 				outline:
-					"border-ops-line-strong bg-transparent text-ops-ink hover:bg-ops-sunken aria-expanded:bg-ops-sunken",
-				secondary: "bg-ks-soft text-ks-brand-ink hover:bg-ks-soft2 aria-expanded:bg-ks-soft2",
+					"bg-[var(--cb-glass-2)] text-ops-ink shadow-[inset_0_0_0_1px_var(--ops-line-strong)] hover:bg-[var(--cb-glass-3)] aria-expanded:bg-[var(--cb-glass-3)]",
+				secondary: "bg-ops-sunken text-ops-ink hover:bg-ops-gold-soft aria-expanded:bg-ops-gold-soft",
 				ghost: "text-ops-muted hover:bg-ops-sunken hover:text-ops-ink aria-expanded:bg-ops-sunken",
 				destructive: "bg-ops-bad text-white hover:bg-[color-mix(in_oklab,var(--ops-bad)_86%,#000)]",
-				link: "text-ks-brand underline-offset-4 hover:underline",
+				link: "text-ops-ink underline decoration-ops-line-strong underline-offset-[3px] hover:decoration-current",
 			},
 			size: {
-				default: "h-[38px] gap-2 px-4 text-sm",
+				default: "h-10 gap-[7px] px-4 text-[13.5px]",
 				xs: "h-7 gap-1 px-2.5 text-xs [&_svg:not([class*='size-'])]:size-3",
-				sm: "h-8 gap-1.5 px-3 text-[13px] [&_svg:not([class*='size-'])]:size-3.5",
+				sm: "h-[34px] gap-1.5 px-[13px] text-[12.5px] [&_svg:not([class*='size-'])]:size-3.5",
 				lg: "h-11 gap-2 px-5 text-[15px]",
-				icon: "size-9 rounded-[9px] [&_svg:not([class*='size-'])]:size-[18px]",
+				icon: "size-10 rounded-full [&_svg:not([class*='size-'])]:size-[18px]",
 				"icon-xs": "size-6 rounded-md [&_svg:not([class*='size-'])]:size-3",
-				"icon-sm": "size-8 rounded-[9px] [&_svg:not([class*='size-'])]:size-4",
-				"icon-lg": "size-10 rounded-[10px] [&_svg:not([class*='size-'])]:size-5",
+				"icon-sm": "size-8 rounded-full [&_svg:not([class*='size-'])]:size-4",
+				"icon-lg": "size-11 rounded-full [&_svg:not([class*='size-'])]:size-5",
 			},
 		},
 		defaultVariants: {

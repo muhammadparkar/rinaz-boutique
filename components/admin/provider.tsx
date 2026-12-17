@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { saveWorkspace } from "@/app/admin/workspace-actions";
+import { loadWorkspace, saveWorkspace } from "@/app/admin/workspace-actions";
 import {
 	type Area,
 	canEdit,
@@ -24,6 +24,8 @@ type AdminContext = {
 	setDirty: (dirty: boolean) => void;
 	reset: () => void;
 	importData: (value: unknown) => void;
+	syncedAt: number;
+	sync: () => Promise<void>;
 };
 const Context = createContext<AdminContext | null>(null);
 export function AdminProvider({
@@ -45,6 +47,21 @@ export function AdminProvider({
 	const saving = useRef(false);
 	const [storageError, setStorageError] = useState("");
 	const [dirty, setDirty] = useState(false);
+	const [syncedAt, setSyncedAt] = useState(() => Date.now());
+	const sync = useCallback(async () => {
+		if (saving.current) return;
+		if (dirty && !window.confirm("Discard unsaved changes and load the latest saved data?")) return;
+		const result = await loadWorkspace().catch(() => null);
+		if (!result?.success) {
+			toast.error(result?.error ?? "Couldn't reach the database. Try again.");
+			return;
+		}
+		setState(result.state);
+		setRevision(result.revision);
+		setStorageError("");
+		setDirty(false);
+		setSyncedAt(Date.now());
+	}, [dirty]);
 	useEffect(() => {
 		if (!dirty) return;
 		const before = (event: BeforeUnloadEvent) => {
@@ -89,6 +106,7 @@ export function AdminProvider({
 				setRevision(result.revision);
 				setStorageError("");
 				setDirty(false);
+				setSyncedAt(Date.now());
 				toast.success(message);
 				return true;
 			} catch (error) {
@@ -117,7 +135,7 @@ export function AdminProvider({
 	};
 	return (
 		<Context.Provider
-			value={{ state, role, ready, storageError, commit, dirty, setDirty, reset, importData }}
+			value={{ state, role, ready, storageError, commit, dirty, setDirty, reset, importData, syncedAt, sync }}
 		>
 			{children}
 		</Context.Provider>
