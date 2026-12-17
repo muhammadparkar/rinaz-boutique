@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 import { cn } from "@/lib/utils";
 
 /*
@@ -150,19 +151,24 @@ function PageSkeleton() {
 	);
 }
 
-export function AdminWorkspaceSkeleton({ className }: { className?: string }) {
+function ShapeForPage() {
 	const path = usePathname() ?? "";
-	const shape =
-		path === "/admin" || path === "/admin/" ? (
-			<DashboardSkeleton />
-		) : LIST_PAGES.test(path) ? (
-			<ListSkeleton />
-		) : (
-			<PageSkeleton />
-		);
+	return path === "/admin" || path === "/admin/" ? (
+		<DashboardSkeleton />
+	) : LIST_PAGES.test(path) ? (
+		<ListSkeleton />
+	) : (
+		<PageSkeleton />
+	);
+}
+
+export function AdminWorkspaceSkeleton({ className }: { className?: string }) {
 	return (
 		<div role="status" aria-label="Loading" className={cn("w-full space-y-5", className)}>
-			{shape}
+			{/* The URL is unknown while pages prerender, so the plain shape stands in until it is. */}
+			<Suspense fallback={<PageSkeleton />}>
+				<ShapeForPage />
+			</Suspense>
 		</div>
 	);
 }
